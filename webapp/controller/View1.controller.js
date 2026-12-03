@@ -1,7 +1,7 @@
 sap.ui.define([
 	"sap/ui/core/mvc/Controller", "sap/ui/model/json/JSONModel", "sap/ui/model/Filter", "sap/ui/model/FilterOperator",
-	"sap/m/SelectDialog", "sap/m/StandardListItem", "sap/ui/model/Sorter", "sap/ui/export/Spreadsheet"
-], function(Controller, JSONModel, Filter, FilterOperator, SelectDialog, StandardListItem, Sorter, Spreadsheet) {
+	"sap/m/SelectDialog", "sap/m/StandardListItem", "sap/ui/export/Spreadsheet"
+], function(Controller, JSONModel, Filter, FilterOperator, SelectDialog, StandardListItem, Spreadsheet) {
 	"use strict";
 	var PAGE_SIZE = 500;
 	return Controller.extend("Z_Material_Ageing_Report_GC.controller.View1", {
@@ -30,6 +30,9 @@ sap.ui.define([
 			}), "chart");
 			this._reportRows = [];
 			this._storageSelections = [];
+			this._helpData = Object.create(null);
+			this._helpDialogs = Object.create(null);
+			this.getView().setBusyIndicatorDelay(0);
 			this._setVizProperties();
 		},
 		_log: function(level, message, error) {
@@ -150,57 +153,33 @@ sap.ui.define([
 		},
 		_openHelp: function(entity, key, description, multi, filters) {
 			var that = this,
-				model = this.getOwnerComponent().getModel();
+				model = this.getOwnerComponent().getModel(),
+				plant = multi ? this.byId("plantInput").getValue().trim().toUpperCase() : "",
+				cacheKey = entity + (multi ? ":" + plant : ""),
+				dialog = this._helpDialogs[cacheKey],
+				helpData = this._helpData[cacheKey];
 			if (!model) {
 				this._showMessage("The OData service is not available.", "Error");
 				return;
 			}
-			var dialog = new SelectDialog({
+			if (dialog && helpData && helpData.loaded) {
+				dialog.open();
+				return;
+			}
+			if (helpData && helpData.loading) {
+				if (dialog) { dialog.open(); }
+				return;
+			}
+			dialog = new SelectDialog({
 				title: multi ? "Select storage locations" : "Select plant",
 				multiSelect: multi,
 				rememberSelections: multi,
 				growingThreshold: 100,
 				search: function(event) {
-					var value = event.getParameter("value"),
-						searchFilters = filters.slice();
-					if (value) {
-						searchFilters.push(new Filter([new Filter(key, FilterOperator.Contains, value), new Filter(description, FilterOperator.Contains,
-							value)], false));
-					}
-					dialog.bindAggregation("items", {
-						path: "/" + entity,
-						parameters: {
-							select: key + "," + description
-						},
-						filters: searchFilters,
-						sorter: [new Sorter(key)],
-						template: new StandardListItem({
-							title: "{" + key + "}",
-							description: "{" + description + "}",
-							type: "Active"
-						})
-					});
+					that._filterHelpItems(dialog, key, description, event.getParameter("value"));
 				},
 				liveChange: function(event) {
-					var value = event.getParameter("value"),
-						searchFilters = filters.slice();
-					if (value) {
-						searchFilters.push(new Filter([new Filter(key, FilterOperator.Contains, value), new Filter(description, FilterOperator.Contains,
-							value)], false));
-					}
-					dialog.bindAggregation("items", {
-						path: "/" + entity,
-						parameters: {
-							select: key + "," + description,
-							top: 100
-						},
-						filters: searchFilters,
-						sorter: [new Sorter(key)],
-						template: new StandardListItem({
-							title: "{" + key + "}",
-							description: "{" + description + "}"
-						})
-					});
+					that._filterHelpItems(dialog, key, description, event.getParameter("value"));
 				},
 				confirm: function(event) {
 					var items = event.getParameter("selectedItems") || [];
@@ -226,22 +205,55 @@ sap.ui.define([
 					that._log("info", "Value help cancelled for " + entity);
 				}
 			});
-			dialog.setModel(model);
-			dialog.bindAggregation("items", {
-				path: "/" + entity,
-				parameters: {
-					select: key + "," + description,
-					top: 100
-				},
-				filters: filters,
-				sorter: [new Sorter(key)],
-				template: new StandardListItem({
-					title: "{" + key + "}",
-					description: "{" + description + "}"
-				})
-			});
+			this._helpDialogs[cacheKey] = dialog;
+			this._helpData[cacheKey] = { rows: [], loading: true, loaded: false };
 			dialog.setBusyIndicatorDelay(0);
+			dialog.setBusy(true);
 			dialog.open();
+			this._fetchHelpPage(model, entity, key, description, filters, cacheKey, 0);
+		},
+		_fetchHelpPage: function(model, entity, key, description, filters, cacheKey, skip) {
+			var that = this, cache = this._helpData[cacheKey];
+			model.read("/" + entity, {
+				filters: filters,
+				urlParameters: { "$top": String(PAGE_SIZE), "$skip": String(skip), "$select": key + "," + description },
+				success: function(data) {
+					var page = data && data.results || [];
+					Array.prototype.push.apply(cache.rows, page);
+					if (page.length === PAGE_SIZE) {
+						that._fetchHelpPage(model, entity, key, description, filters, cacheKey, skip + PAGE_SIZE);
+						return;
+					}
+					cache.loading = false;
+					cache.loaded = true;
+					cache.rows.sort(function(a, b) { return String(a[key]).localeCompare(String(b[key])); });
+					var helpModel = new JSONModel({ items: cache.rows });
+					var helpDialog = that._helpDialogs[cacheKey];
+					helpDialog.setModel(helpModel);
+					helpDialog.bindAggregation("items", {
+						path: "/items",
+						template: new StandardListItem({ title: "{" + key + "}", description: "{" + description + "}" })
+					});
+					helpDialog.setBusy(false);
+					that._log("info", "Cached " + cache.rows.length + " value-help entries for " + cacheKey);
+				},
+				error: function(error) {
+					cache.loading = false;
+					if (that._helpDialogs[cacheKey]) { that._helpDialogs[cacheKey].setBusy(false); }
+					delete that._helpDialogs[cacheKey];
+					delete that._helpData[cacheKey];
+					that._log("error", "Value help fetch failed for " + cacheKey, error);
+					that._showMessage(that._odataError(error), "Error");
+				}
+			});
+		},
+		_filterHelpItems: function(dialog, key, description, value) {
+			var filters = [];
+			if (value) {
+				filters.push(new Filter([new Filter(key, FilterOperator.Contains, value), new Filter(description, FilterOperator.Contains, value)], false));
+			}
+			var binding = dialog.getBinding("items");
+			if (binding) { binding.filter(filters); }
 		},
 		onRunReport: function() {
 			var plant = this.byId("plantInput").getValue().trim().toUpperCase();
@@ -308,15 +320,13 @@ sap.ui.define([
 				},
 				error: function(error) {
 					that._reportRequestActive = false;
-					that._setBusy(false);
 					that._log("error", "Report fetch failed at row " + skip, error);
 					that._showMessage(that._odataError(error), "Error");
+					that._setBusy(false);
 				}
 			});
 		},
 		_onReportLoaded: function(rows, plant) {
-			this._reportRequestActive = false;
-			this._setBusy(false);
 			this._reportRows = rows.map(function(row) {
 				row.RiskState = /high|critical/i.test(row.RiskCategory || "") ? "Error" : (/medium|watch/i.test(row.RiskCategory || "") ?
 					"Warning" : "Success");
@@ -334,6 +344,8 @@ sap.ui.define([
 				this.byId("emptyState").setVisible(true);
 				this._showMessage("No materials were found for plant " + plant + " with the selected filters.", "Information");
 				this._log("info", "Report completed with no matching rows.");
+				this._reportRequestActive = false;
+				this._setBusy(false);
 				return;
 			}
 			this.byId("emptyState").setVisible(false);
@@ -341,6 +353,8 @@ sap.ui.define([
 			this._updateSummary(rows);
 			this._showMessage("Loaded " + this._formatInteger(this._getDistinctMaterialCount(rows)) + " materials.", "Success");
 			this._log("info", "Report completed; " + rows.length + " rows loaded across paged reads.");
+			this._reportRequestActive = false;
+			this._setBusy(false);
 		},
 		_updateSummary: function(rows) {
 			var defs = [{
@@ -590,6 +604,11 @@ sap.ui.define([
 			if (this._reportRows) {
 				this._reportRows = [];
 			}
+			Object.keys(this._helpDialogs || {}).forEach(function(key) {
+				this._helpDialogs[key].destroy();
+			}, this);
+			this._helpDialogs = Object.create(null);
+			this._helpData = Object.create(null);
 		}
 	});
 });
