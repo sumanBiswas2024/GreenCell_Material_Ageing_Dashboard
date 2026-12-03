@@ -72,7 +72,10 @@
 		"models": {
 			"": {
 				"dataSource": "ZC_MM_MAT_AGING_RPT_CDS",
-				"settings": { "defaultBindingMode": "TwoWay", "useBatch": false }
+				"settings": {
+					"defaultBindingMode": "TwoWay",
+					"useBatch": false
+				}
 			},
 			"i18n": {
 				"type": "sap.ui.model.resource.ResourceModel",

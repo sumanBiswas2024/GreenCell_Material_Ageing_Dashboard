@@ -28,12 +28,12 @@
     "resourceModelName": "i18n"
   },
   "build": {
-    "buildRequired": true,
+    "buildRequired": false,
     "sourceFolder": "webapp",
     "targetFolder": "dist",
     "excludedFolders": [],
     "excludedFiles": [],
-    "lastBuildDateTime": "Thu, 03 Dec 2026 06:40:49 GMT"
+    "lastBuildDateTime": "Thu, 03 Dec 2026 12:18:48 GMT"
   },
   "basevalidator": {
     "services": {
@@ -56,6 +56,6 @@
   },
   "deploy": {
     "destination": "GreenCell",
-    "name": "ZBSP_Material"
+    "name": "ZBSP_MATERIAL"
   }
 }
