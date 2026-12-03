@@ -90,6 +90,16 @@ sap.ui.define([
 					}
 				}
 			});
+			var topFrame = this.byId("topVizFrame");
+			if (topFrame) {
+				topFrame.setVizProperties({
+					plotArea: { colorPalette: ["#138a83", "#5fb9ae", "#a2d7ce", "#27798c", "#a1b9c5"] },
+					title: { visible: false },
+					legend: { visible: false },
+					valueAxis: { title: { visible: true, text: "Stock value" } },
+					categoryAxis: { title: { visible: false } }
+				});
+			}
 		},
 		onPlantHelp: function() {
 			this._openHelp("I_PlantVH", "Plant", "PlantName", false, []);
@@ -310,6 +320,13 @@ sap.ui.define([
 			this._reportRows = rows.map(function(row) {
 				row.RiskState = /high|critical/i.test(row.RiskCategory || "") ? "Error" : (/medium|watch/i.test(row.RiskCategory || "") ?
 					"Warning" : "Success");
+				row.PlantStorageLocation = String(row.Plant || "") + " / " + String(row.StorageLocation || "");
+				[
+					"TotalStockQuantity", "TotalStockValue", "Value0To30Days", "Value30To90Days",
+					"Value90To180Days", "Value180To365Days", "ValueOver365Days"
+				].forEach(function(field) {
+					row["sort_" + field] = Number(row[field]) || 0;
+				});
 				return row;
 			});
 			if (!rows.length) {
@@ -322,7 +339,7 @@ sap.ui.define([
 			this.byId("emptyState").setVisible(false);
 			this.byId("resultsArea").setVisible(true);
 			this._updateSummary(rows);
-			this._showMessage("Loaded " + this._formatInteger(this._getDistinctMaterialCount(rows)) + " materials from " + this._formatInteger(rows.length) + " plant/storage records.", "Success");
+			this._showMessage("Loaded " + this._formatInteger(this._getDistinctMaterialCount(rows)) + " materials.", "Success");
 			this._log("info", "Report completed; " + rows.length + " rows loaded across paged reads.");
 		},
 		_updateSummary: function(rows) {
@@ -382,6 +399,7 @@ sap.ui.define([
 				return bucket;
 			});
 			buckets.forEach(function(bucket) {
+				bucket.shareValue = totalValue ? bucket.value / totalValue * 100 : 0;
 				bucket.share = this._formatPercent(bucket.value, totalValue) + "%";
 				bucket.valueText = this._formatDecimal(bucket.value, 2);
 				bucket.quantityText = this._formatDecimal(bucket.quantity, 3);
@@ -392,6 +410,7 @@ sap.ui.define([
 				value: totalValue,
 				quantityText: this._formatDecimal(totalQty, 3),
 				valueText: this._formatDecimal(totalValue, 2),
+				shareValue: totalValue ? 100 : 0,
 				share: this._formatPercent(totalValue, totalValue) + "%"
 			}, summarizeRisk(rows)));
 			var materialTotals = Object.create(null),
@@ -420,15 +439,14 @@ sap.ui.define([
 					MaterialDescription: material.MaterialDescription,
 					value: this._formatDecimal(material.rawValue, 2),
 					rawValue: material.rawValue,
+					shareValue: totalValue ? material.rawValue / totalValue * 100 : 0,
 					share: this._formatPercent(material.rawValue, totalValue) + "%"
 				};
 			}, this);
 			var hasAgeValues = buckets.slice(0, 5).some(function(bucket) { return Number(bucket.value) > 0; });
-			var hasTopValues = top.some(function(material) { return material.rawValue > 0; });
 			this.byId("ageChartContainer").setVisible(hasAgeValues);
 			this.byId("ageChartEmpty").setVisible(!hasAgeValues);
-			this.byId("topChartContainer").setVisible(hasTopValues);
-			this.byId("topChartEmpty").setVisible(!hasTopValues);
+			this.byId("topChartContainer").setVisible(true);
 			this.getView().getModel("report").setProperty("/items", rows);
 			this.getView().getModel("report").setProperty("/buckets", buckets);
 			this.getView().getModel("report").setProperty("/topMaterials", top);
@@ -452,6 +470,7 @@ sap.ui.define([
 			this.byId("overAgeValue").setNumber(this._formatPercent(buckets[3].value + buckets[4].value, totalValue));
 			this.byId("freshStockValue").setNumber(this._formatPercent(buckets[0].value + buckets[1].value, totalValue));
 			this.byId("resultCount").setText(this._formatInteger(materialCount) + " materials");
+			this.byId("pagingInfo").setText(this._formatInteger(materialCount) + " materials");
 		},
 		onClear: function() {
 			this.byId("plantInput").setValue("");

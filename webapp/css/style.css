@@ -417,14 +417,15 @@
 
 .sectionHeading {
     box-sizing: border-box;
-    min-height: 3.2rem;
-    padding: 0.55rem 0.2rem;
-    margin: 0 0 0.7rem;
-    border: 0;
-    border-bottom: 1px solid #e2e9f0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
+    min-height: 3.4rem;
+    gap: 0.7rem;
+    padding: 0.6rem 0.95rem;
+    margin: 0 0 0.75rem;
+    border: 1px solid #dce8ee;
+    border-left: 4px solid var(--age-teal);
+    border-radius: 12px;
+    background: linear-gradient(100deg, #ffffff, #f3f9f8);
+    box-shadow: 0 5px 18px rgba(27, 67, 83, 0.055);
 }
 
 .sectionHeading .sapMTitle {
@@ -435,12 +436,28 @@
 }
 
 .sectionHeading .sapMObjStatus {
-    align-self: flex-start;
+    align-self: center;
     padding: 0.28rem 0.65rem;
-    margin-top: 0.1rem;
+    margin-top: 0;
     border: 1px solid #dce7ef;
     border-radius: 999px;
     background: #fff;
+}
+
+.sectionTitleGroup {
+    gap: 0.7rem;
+}
+
+.sectionIcon {
+    box-sizing: content-box;
+    padding: 0.48rem;
+    border-radius: 9px;
+    color: var(--age-teal);
+    background: #e9f5f3;
+}
+
+.detailSectionHeading {
+    min-height: 4rem;
 }
 
 .materialHeading {
@@ -472,7 +489,16 @@
 }
 
 .topSplitRow .splitPanel {
-    height: 420px;
+    height: 520px;
+}
+
+.topSplitRow .topCombinedPanel {
+    width: 100%;
+    flex: 1 1 100%;
+}
+
+.chartPanel.topCombinedPanel .sapSuiteUiCommonsChartContainer {
+    height: 100% !important;
 }
 
 .panelToolbar {
@@ -509,22 +535,6 @@
     border-radius: 8px;
 }
 
-.detailToolbar {
-    min-height: 3.6rem;
-    padding: 0.55rem 0.2rem;
-    margin: 0.1rem 0 0.75rem;
-    border: 0;
-    border-bottom: 1px solid #e2e9f0;
-    border-radius: 0;
-    background: transparent;
-}
-
-.detailToolbar .sapMTitle {
-    color: var(--age-ink);
-    font-size: 1.12rem;
-    font-weight: 750;
-}
-
 .chartPanel,
 .tablePanel {
     display: flex;
@@ -550,7 +560,7 @@
 }
 
 .topSplitRow .sapVizFrame {
-    height: 295px !important;
+    height: 350px !important;
 }
 
 .chartEmptyState {
@@ -633,7 +643,24 @@
 .topFiveTable .sapUiTableCell .sapMText {
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+}
+
+.topFiveTable .sapUiTableColHdrCnt,
+.topFiveTable .sapUiTableCol {
+    background: #f4f7fa;
+}
+
+.topFiveTable .sapUiTableCell {
+    border-color: #e8eef3;
+}
+
+.topFiveTable .sapUiTableCell .sapMText {
+    color: #344563;
+    font-size: 0.82rem;
 }
 
 .topFiveTable .sapUiTableColCell .sapMLabel {
@@ -687,7 +714,7 @@
 
 /* Responsive behavior */
 
-@media (max-width: 1200px) {
+@media (max-width: 1320px) {
     .pageShell {
         padding-right: 1.5rem;
         padding-left: 1.5rem;
@@ -765,6 +792,9 @@
     .topSplitRow .splitPanel {
         height: 410px;
         padding: 0.65rem;
+    }
+    .topSplitRow .splitPanel {
+        height: 500px;
     }
     .panelToolbar {
         padding: 0.3rem 0.55rem;
