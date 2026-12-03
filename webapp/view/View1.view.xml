@@ -58,27 +58,27 @@
 								<VBox class="metricCard metricCardMaterials">
 									<Text text="Materials" class="metricLabel"/>
 									<Text id="totalMaterials" text="0" class="metricValue"/>
-									<Text text="Distinct material numbers" class="metricFormula"/>
+									<!--<Text text="Distinct material numbers" class="metricFormula"/>-->
 								</VBox>
 								<VBox class="metricCard metricCardQuantity">
 									<Text text="Total stock quantity" class="metricLabel"/>
 									<ObjectNumber id="totalQuantity" number="0" unit=""/>
-									<Text text="Sum of backend quantities" class="metricFormula"/>
+									<!--<Text text="Sum of backend quantities" class="metricFormula"/>-->
 								</VBox>
 								<VBox class="metricCard metricCardValue">
 									<Text text="Total stock value" class="metricLabel"/>
 									<ObjectNumber id="totalValue" number="0" unit="₹ lakh"/>
-									<Text text="Sum of backend stock values ÷ 100,000" class="metricFormula"/>
+									<!--<Text text="Sum of backend stock values ÷ 100,000" class="metricFormula"/>-->
 								</VBox>
 								<VBox class="metricCard accentMetric">
 									<Text text="Aged over 180 days" class="metricLabel"/>
 									<ObjectNumber id="overAgeValue" number="0.0" unit="% of value" state="Error"/>
-									<Text text="(180–365 + over 365 value) ÷ total value × 100" class="metricFormula"/>
+									<!--<Text text="(180–365 + over 365 value) ÷ total value × 100" class="metricFormula"/>-->
 								</VBox>
 								<VBox class="metricCard freshMetric">
 									<Text text="Fresh stock (0–90 days)" class="metricLabel"/>
 									<ObjectNumber id="freshStockValue" number="0.0" unit="% of value" state="Success"/>
-									<Text text="(0–30 + 30–90 value) ÷ total value × 100" class="metricFormula"/>
+									<!--<Text text="(0–30 + 30–90 value) ÷ total value × 100" class="metricFormula"/>-->
 								</VBox>
 							</HBox>
 							<!-- Stock Ageing Analysis -->
