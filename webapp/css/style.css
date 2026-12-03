@@ -825,3 +825,21 @@
         font-size: 1rem;
     }
 }
+
+/* Bucket risk colors match the age band palette used by the donut chart. */
+.bucketTable [data-risk="low"] .sapMObjStatusText,
+.bucketTable [data-risk="low"] .sapMObjStatusIcon {
+    color: #27864b !important;
+}
+.bucketTable [data-risk="medium"] .sapMObjStatusText,
+.bucketTable [data-risk="medium"] .sapMObjStatusIcon {
+    color: #b08308 !important;
+}
+.bucketTable [data-risk="high"] .sapMObjStatusText,
+.bucketTable [data-risk="high"] .sapMObjStatusIcon {
+    color: #e87524 !important;
+}
+.bucketTable [data-risk="critical"] .sapMObjStatusText,
+.bucketTable [data-risk="critical"] .sapMObjStatusIcon {
+    color: #c93645 !important;
+}

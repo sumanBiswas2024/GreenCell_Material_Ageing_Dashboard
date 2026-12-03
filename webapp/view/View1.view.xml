@@ -67,8 +67,8 @@
 								</VBox>
 								<VBox class="metricCard metricCardValue">
 									<Text text="Total stock value" class="metricLabel"/>
-									<ObjectNumber id="totalValue" number="0"/>
-									<Text text="Sum of backend stock values" class="metricFormula"/>
+									<ObjectNumber id="totalValue" number="0" unit="₹ lakh"/>
+									<Text text="Sum of backend stock values ÷ 100,000" class="metricFormula"/>
 								</VBox>
 								<VBox class="metricCard accentMetric">
 									<Text text="Aged over 180 days" class="metricLabel"/>
@@ -96,7 +96,7 @@
 										<core:Icon src="sap-icon://pie-chart"/>
 										<Title text="Ageing distribution" level="H3"/>
 									</Toolbar>
-									<cc:ChartContainer id="ageChartContainer" class="ageChartContainer" showFullScreen="false" showLegend="false" showLegendButton="false"
+									<cc:ChartContainer id="ageChartContainer" class="ageChartContainer" showFullScreen="false" showLegend="true" showLegendButton="false"
 										showZoom="false" showPersonalization="false" autoAdjustHeight="true">
 										<cc:content>
 											<cc:ChartContainerContent icon="sap-icon://bar-chart" title="Stock value by age band">
@@ -105,16 +105,16 @@
 														<viz:dataset>
 															<viz.data:FlattenedDataset data="{chart>/buckets}">
 																<viz.data:dimensions>
-																	<viz.data:DimensionDefinition name="Age band" value="{chart>label}"/>
+										<viz.data:DimensionDefinition name="Age band / risk" value="{chart>label}"/>
 																</viz.data:dimensions>
 																<viz.data:measures>
-																	<viz.data:MeasureDefinition name="Stock value" value="{chart>value}"/>
+											<viz.data:MeasureDefinition name="Stock value (₹ lakh)" value="{chart>value}"/>
 																</viz.data:measures>
 															</viz.data:FlattenedDataset>
 														</viz:dataset>
 														<viz:feeds>
-															<viz.feeds:FeedItem uid="size" type="Measure" values="Stock value"/>
-															<viz.feeds:FeedItem uid="color" type="Dimension" values="Age band"/>
+									<viz.feeds:FeedItem uid="size" type="Measure" values="Stock value (₹ lakh)"/>
+									<viz.feeds:FeedItem uid="color" type="Dimension" values="Age band / risk"/>
 														</viz:feeds>
 													</viz:VizFrame>
 												</cc:content>
@@ -149,7 +149,7 @@
 												</table:template>
 											</table:Column>
 											<table:Column width="7rem" hAlign="End" sortProperty="value" filterProperty="valueText" showSortMenuEntry="true" showFilterMenuEntry="true">
-												<Label text="Stock value"/>
+									<Label text="Stock value (₹ lakh)"/>
 												<table:template>
 													<Text text="{report>valueText}"/>
 												</table:template>
@@ -164,7 +164,9 @@
 											<table:Column width="5.5rem" sortProperty="risk" filterProperty="risk" showSortMenuEntry="true" showFilterMenuEntry="true">
 												<Label text="Risk"/>
 												<table:template>
-													<ObjectStatus text="{report>risk}" state="{report>riskState}"/>
+											<ObjectStatus text="{report>risk}" state="{report>riskState}">
+												<customData><core:CustomData key="risk" value="{report>riskClass}" writeToDom="true"/></customData>
+											</ObjectStatus>
 												</table:template>
 											</table:Column>
 										</table:columns>
@@ -178,7 +180,7 @@
 							</HBox>
 							<HBox class="splitRow topSplitRow" alignItems="Stretch" width="100%">
 								<VBox class="splitPanel chartPanel topCombinedPanel">
-									<cc:ChartContainer id="topChartContainer" class="ageChartContainer topFiveChartContainer" showFullScreen="false" showLegend="false"
+									<cc:ChartContainer id="topChartContainer" class="ageChartContainer topFiveChartContainer" showFullScreen="false" showLegend="true"
 										showLegendButton="false" showZoom="false" showPersonalization="false" autoAdjustHeight="true">
 										<cc:content>
 											<cc:ChartContainerContent icon="sap-icon://bar-chart" title="Top 5 stock values">
@@ -187,10 +189,10 @@
 														<viz:dataset>
 															<viz.data:FlattenedDataset data="{chart>/topMaterials}">
 																<viz.data:dimensions><viz.data:DimensionDefinition name="Material" value="{chart>material}"/></viz.data:dimensions>
-																<viz.data:measures><viz.data:MeasureDefinition name="Stock value" value="{chart>value}"/></viz.data:measures>
+										<viz.data:measures><viz.data:MeasureDefinition name="Stock value (₹ lakh)" value="{chart>value}"/></viz.data:measures>
 															</viz.data:FlattenedDataset>
 														</viz:dataset>
-														<viz:feeds><viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Stock value"/><viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Material"/></viz:feeds>
+									<viz:feeds><viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Stock value (₹ lakh)"/><viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Material"/></viz:feeds>
 													</viz:VizFrame>
 												</cc:content>
 											</cc:ChartContainerContent>
@@ -212,8 +214,8 @@
 																showFilterMenuEntry="true"><Label text="Description"/>
 																<table:template><Text text="{report>MaterialDescription}" tooltip="{report>MaterialDescription}"/></table:template>
 															</table:Column>
-															<table:Column width="9.75rem" hAlign="End" sortProperty="rawValue" filterProperty="value" showSortMenuEntry="true"
-																showFilterMenuEntry="true"><Label text="Stock value"/>
+										<table:Column width="9.75rem" hAlign="End" sortProperty="rawValue" filterProperty="value" showSortMenuEntry="true"
+											showFilterMenuEntry="true"><Label text="Stock value (₹ lakh)"/>
 																<table:template><Text text="{report>value}" textAlign="End" width="100%"/></table:template>
 															</table:Column>
 															<table:Column width="9.75rem" hAlign="End" sortProperty="shareValue" filterProperty="share" showSortMenuEntry="true"
@@ -278,44 +280,44 @@
 									</table:Column>
 									<table:Column width="8rem" hAlign="End" sortProperty="sort_TotalStockValue" filterProperty="TotalStockValue" showSortMenuEntry="true"
 										showFilterMenuEntry="true">
-										<Label text="Total value"/>
+										<Label text="Total value (₹ lakh)"/>
 										<table:template>
-											<Text text="{report>TotalStockValue}"/>
+											<Text text="{report>display_TotalStockValue}"/>
 										</table:template>
 									</table:Column>
 									<table:Column width="7rem" hAlign="End" sortProperty="sort_Value0To30Days" filterProperty="Value0To30Days" showSortMenuEntry="true"
 										showFilterMenuEntry="true">
-										<Label text="0-30"/>
+										<Label text="0-30 (₹ L)"/>
 										<table:template>
-											<Text text="{report>Value0To30Days}"/>
+											<Text text="{report>display_Value0To30Days}"/>
 										</table:template>
 									</table:Column>
 									<table:Column width="7rem" hAlign="End" sortProperty="sort_Value30To90Days" filterProperty="Value30To90Days" showSortMenuEntry="true"
 										showFilterMenuEntry="true">
-										<Label text="30-90"/>
+										<Label text="30-90 (₹ L)"/>
 										<table:template>
-											<Text text="{report>Value30To90Days}"/>
+											<Text text="{report>display_Value30To90Days}"/>
 										</table:template>
 									</table:Column>
 									<table:Column width="7rem" hAlign="End" sortProperty="sort_Value90To180Days" filterProperty="Value90To180Days" showSortMenuEntry="true"
 										showFilterMenuEntry="true">
-										<Label text="90-180"/>
+										<Label text="90-180 (₹ L)"/>
 										<table:template>
-											<Text text="{report>Value90To180Days}"/>
+											<Text text="{report>display_Value90To180Days}"/>
 										</table:template>
 									</table:Column>
 									<table:Column width="7rem" hAlign="End" sortProperty="sort_Value180To365Days" filterProperty="Value180To365Days" showSortMenuEntry="true"
 										showFilterMenuEntry="true">
-										<Label text="180-365"/>
+										<Label text="180-365 (₹ L)"/>
 										<table:template>
-											<Text text="{report>Value180To365Days}"/>
+											<Text text="{report>display_Value180To365Days}"/>
 										</table:template>
 									</table:Column>
 									<table:Column width="7rem" hAlign="End" sortProperty="sort_ValueOver365Days" filterProperty="ValueOver365Days" showSortMenuEntry="true"
 										showFilterMenuEntry="true">
-										<Label text="Over 365*"/>
+										<Label text="Over 365* (₹ L)"/>
 										<table:template>
-											<Text text="{report>ValueOver365Days}"/>
+											<Text text="{report>display_ValueOver365Days}"/>
 										</table:template>
 									</table:Column>
 								</table:columns>
