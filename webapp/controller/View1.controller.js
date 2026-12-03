@@ -40,6 +40,18 @@ sap.ui.define([
 				window.console[level]("[Material Ageing] " + message, error || "");
 			}
 		},
+		_formatInteger: function(value) {
+			var integer = String(Math.round(Number(value) || 0));
+			return integer.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+		},
+		_formatDecimal: function(value, maxFractionDigits) {
+			var number = Number(value) || 0,
+				parts = number.toFixed(maxFractionDigits).split("."),
+				whole = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+			if (parts.length < 2) { return whole; }
+			var fraction = parts[1].replace(/0+$/, "");
+			return fraction ? whole + "." + fraction : whole;
+		},
 		_setVizProperties: function() {
 			var frame = this.byId("ageVizFrame");
 			if (!frame) {
@@ -67,7 +79,7 @@ sap.ui.define([
 			this._openHelp("I_PlantVH", "Plant", "PlantName", false, []);
 		},
 		onStorageHelp: function() {
-			var plant = this.byId("plantInput").getValue().trim();
+			var plant = this.byId("plantInput").getValue().trim().toUpperCase();
 			if (!plant) {
 				this.byId("plantError").setVisible(true);
 				this._showMessage("Select a plant before choosing storage locations.", "Warning");
@@ -102,6 +114,7 @@ sap.ui.define([
 				return;
 			}
 			this.byId("storageInput").setValueState("None");
+			this.byId("storageInput").setValue(parsed.values.join(", "));
 			this._storageSelections = parsed.values;
 		},
 		_parseStorageLocations: function(value) {
@@ -173,6 +186,7 @@ sap.ui.define([
 							return item.getTitle();
 						});
 						that.byId("storageInput").setValue(that._storageSelections.join(", "));
+						that.byId("storageInput").setValueState("None");
 					} else if (event.getParameter("selectedItem")) {
 						that.byId("plantInput").setValue(event.getParameter("selectedItem").getTitle());
 						that._lastPlantValue = event.getParameter("selectedItem").getTitle();
@@ -259,7 +273,7 @@ sap.ui.define([
 				success: function(data) {
 					var page = data && data.results || [];
 					Array.prototype.push.apply(allRows, page);
-					that.byId("pagingInfo").setText("Loaded " + allRows.length.toLocaleString() + " rows");
+					that.byId("pagingInfo").setText("Loaded " + that._formatInteger(allRows.length) + " rows");
 					if (page.length === PAGE_SIZE) {
 						that._fetchPage(model, filters, skip + PAGE_SIZE, allRows, plant);
 					} else {
@@ -292,7 +306,7 @@ sap.ui.define([
 			this.byId("emptyState").setVisible(false);
 			this.byId("resultsArea").setVisible(true);
 			this._updateSummary(rows);
-			this._showMessage("Loaded " + rows.length.toLocaleString() + " materials.", "Success");
+			this._showMessage("Loaded " + this._formatInteger(rows.length) + " materials.", "Success");
 			this._log("info", "Report completed; " + rows.length + " rows loaded across paged reads.");
 		},
 		_updateSummary: function(rows) {
@@ -364,7 +378,8 @@ sap.ui.define([
 			var top = rows.slice().sort(function(a, b) {
 					return (Number(b.TotalStockValue) || 0) - (Number(a.TotalStockValue) || 0);
 				}).slice(0, 5),
-				running = 0;
+				running = 0,
+				that = this;
 			top = top.map(function(row, index) {
 				var value = Number(row.TotalStockValue) || 0,
 					share = totalValue ? value / totalValue * 100 : 0;
@@ -373,14 +388,18 @@ sap.ui.define([
 					rank: index + 1,
 					Material: row.Material,
 					MaterialDescription: row.MaterialDescription,
-					value: value.toLocaleString(undefined, {
-						maximumFractionDigits: 2
-					}),
+					value: that._formatDecimal(value, 2),
 					rawValue: value,
 					share: share.toFixed(1) + "%",
 					cumulative: running.toFixed(1) + "%"
 				};
 			});
+			var hasAgeValues = buckets.slice(0, 5).some(function(bucket) { return Number(bucket.value) > 0; });
+			var hasTopValues = top.some(function(material) { return material.rawValue > 0; });
+			this.byId("ageChartContainer").setVisible(hasAgeValues);
+			this.byId("ageChartEmpty").setVisible(!hasAgeValues);
+			this.byId("topChartContainer").setVisible(hasTopValues);
+			this.byId("topChartEmpty").setVisible(!hasTopValues);
 			this.getView().getModel("report").setProperty("/items", rows);
 			this.getView().getModel("report").setProperty("/buckets", buckets);
 			this.getView().getModel("report").setProperty("/topMaterials", top);
@@ -396,17 +415,11 @@ sap.ui.define([
 					value: m.rawValue
 				};
 			}));
-			this.byId("totalMaterials").setNumber(rows.length.toLocaleString());
-			this.byId("totalQuantity").setNumber(totalQty.toLocaleString(undefined, {
-				maximumFractionDigits: 3
-			}));
-			this.byId("totalValue").setNumber(totalValue.toLocaleString(undefined, {
-				maximumFractionDigits: 2
-			}));
-			this.byId("overAgeValue").setNumber((buckets[3].value + derivedValue).toLocaleString(undefined, {
-				maximumFractionDigits: 2
-			}));
-			this.byId("resultCount").setText(rows.length.toLocaleString() + " materials");
+			this.byId("totalMaterials").setText(this._formatInteger(rows.length));
+			this.byId("totalQuantity").setNumber(this._formatDecimal(totalQty, 3));
+			this.byId("totalValue").setNumber(this._formatDecimal(totalValue, 2));
+			this.byId("overAgeValue").setNumber(this._formatDecimal(buckets[3].value + derivedValue, 2));
+			this.byId("resultCount").setText(this._formatInteger(rows.length) + " materials");
 		},
 		onClear: function() {
 			this.byId("plantInput").setValue("");

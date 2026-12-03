@@ -14,14 +14,14 @@
 						</HBox>
 						<VBox class="filterCard">
 							<HBox class="filterHeading" alignItems="Center"><core:Icon src="sap-icon://filter"/><Title text="Report filters" level="H3"/><Text text="Choose a plant to begin" class="mutedText"/></HBox>
-							<HBox class="filterRow" wrap="Wrap" alignItems="End">
+			<HBox class="filterRow" wrap="Wrap" alignItems="Start">
 								<VBox class="filterField"><Label text="Plant" required="true"/>
-									<HBox><Input id="plantInput" placeholder="Select a plant" editable="true" showValueHelp="true" valueHelpRequest="onPlantHelp" change="onPlantChange" value=""
-										width="100%"/><Button icon="sap-icon://value-help" type="Transparent" tooltip="Choose plant" press="onPlantHelp"/></HBox><Text id="plantError" text="Plant is required" class="fieldError" visible="false"/></VBox>
+					<Input id="plantInput" placeholder="Select or enter a plant" editable="true" showValueHelp="true" valueHelpRequest="onPlantHelp" change="onPlantChange" value="" width="100%"/><Text id="plantError" text="Plant is required" class="fieldError" visible="false"/>
+				</VBox>
 								<VBox class="filterField"><Label text="Storage location"/>
-									<HBox><Input id="storageInput" placeholder="All storage locations (comma-separated)" editable="true" showValueHelp="true" valueHelpRequest="onStorageHelp" change="onStorageChange" value=""
-										width="100%"/><Button icon="sap-icon://value-help" type="Transparent" tooltip="Choose storage locations" press="onStorageHelp"/></HBox><Text text="Optional · select multiple" class="helperText"/></VBox>
-								<Button text="Run report" icon="sap-icon://search" type="Emphasized" press="onRunReport" class="runButton"/><Button text="Clear" type="Transparent" press="onClear"/>
+					<Input id="storageInput" placeholder="Enter or choose locations" editable="true" showValueHelp="true" valueHelpRequest="onStorageHelp" change="onStorageChange" value="" width="100%"/><Text text="Optional · separate multiple codes with commas" class="helperText"/>
+				</VBox>
+								<HBox class="filterActions" alignItems="Center"><Button text="Run report" icon="sap-icon://search" type="Emphasized" press="onRunReport" class="runButton"/><Button text="Clear" type="Transparent" press="onClear"/></HBox>
 							</HBox>
 						</VBox>
 						<MessageStrip id="messageStrip" class="messageStrip" visible="false" showIcon="true" showCloseButton="true"/>
@@ -30,21 +30,21 @@
 						</VBox>
 						<VBox id="resultsArea" visible="false" class="resultsArea">
 							<HBox class="summaryRow" wrap="Wrap">
-								<VBox class="metricCard"><Text text="Materials" class="metricLabel"/><ObjectNumber id="totalMaterials" number="0"/></VBox>
+								<VBox class="metricCard"><Text text="Materials" class="metricLabel"/><Text id="totalMaterials" text="0" class="metricValue"/></VBox>
 								<VBox class="metricCard"><Text text="Total stock quantity" class="metricLabel"/><ObjectNumber id="totalQuantity" number="0" unit=""/></VBox>
 								<VBox class="metricCard"><Text text="Total stock value" class="metricLabel"/><ObjectNumber id="totalValue" number="0"/></VBox>
 								<VBox class="metricCard accentMetric"><Text text="Aged over 180 days" class="metricLabel"/><ObjectNumber id="overAgeValue" number="0" state="Error"/></VBox>
 							</HBox>
-							<HBox class="sectionHeading" alignItems="Center">
+							<HBox class="sectionHeading" alignItems="Start">
 								<VBox><Title text="2. Stock by age bucket" level="H2"/><Text text="Stock value distribution by age band" class="mutedText"/></VBox><ToolbarSpacer/><ObjectStatus id="resultCount" text="0 materials"/></HBox>
 							<HBox class="splitRow" alignItems="Stretch" width="100%">
 								<VBox class="splitPanel chartPanel">
 									<HBox class="panelHeading" alignItems="Center"><core:Icon src="sap-icon://pie-chart"/><Title text="Ageing distribution" level="H3"/></HBox>
-									<cc:ChartContainer id="ageChartContainer" showFullScreen="true" showLegend="true" showPersonalization="false" autoAdjustHeight="true">
+					<cc:ChartContainer id="ageChartContainer" class="ageChartContainer" showFullScreen="false" showLegend="false" showLegendButton="false" showZoom="false" showPersonalization="false" autoAdjustHeight="true">
 										<cc:content>
 											<cc:ChartContainerContent icon="sap-icon://bar-chart" title="Stock value by age band">
 												<cc:content>
-													<viz:VizFrame id="ageVizFrame" vizType="donut" height="330px" width="100%" uiConfig="{applicationSet:'fiori'}">
+							<viz:VizFrame id="ageVizFrame" vizType="donut" height="350px" width="100%" uiConfig="{applicationSet:'fiori'}">
 														<viz:dataset>
 															<viz.data:FlattenedDataset data="{chart>/buckets}">
 																<viz.data:dimensions><viz.data:DimensionDefinition name="Age band" value="{chart>label}"/></viz.data:dimensions>
@@ -57,22 +57,23 @@
 											</cc:ChartContainerContent>
 										</cc:content>
 									</cc:ChartContainer>
-								</VBox>
+								<Text id="ageChartEmpty" text="No stock values to chart for this selection." class="chartEmptyState" visible="false"/>
+				</VBox>
 								<VBox class="splitPanel tablePanel">
 									<HBox class="panelHeading" alignItems="Center"><core:Icon src="sap-icon://table-view"/><Title text="Ageing by bucket" level="H3"/><ToolbarSpacer/><Button icon="sap-icon://excel-attachment" type="Transparent" tooltip="Export to CSV" press="onExport"/></HBox>
-									<table:Table id="bucketTable" class="bucketTable" rows="{report>/buckets}" visibleRowCount="6" selectionMode="None"
+					<table:Table id="bucketTable" class="bucketTable" width="100%" rows="{report>/buckets}" visibleRowCount="6" rowHeight="54" selectionMode="None"
 										enableColumnReordering="false">
 										<table:columns>
-											<table:Column width="8rem"><Label text="Age bucket"/>
+												<table:Column width="10rem"><Label text="Age bucket"/>
 												<table:template><Text text="{report>label}"/></table:template>
 											</table:Column>
-											<table:Column width="6rem" hAlign="End"><Label text="Quantity"/>
+												<table:Column width="7rem" hAlign="End"><Label text="Quantity"/>
 												<table:template><Text text="{report>quantity}"/></table:template>
 											</table:Column>
-											<table:Column width="7rem" hAlign="End"><Label text="Stock value"/>
+												<table:Column width="9rem" hAlign="End"><Label text="Stock value"/>
 												<table:template><Text text="{report>value}"/></table:template>
 											</table:Column>
-											<table:Column width="4.5rem" hAlign="End"><Label text="Share"/>
+												<table:Column width="7rem" hAlign="End"><Label text="Share"/>
 												<table:template><Text text="{report>share}"/></table:template>
 											</table:Column>
 										</table:columns>
@@ -87,11 +88,11 @@
 							<HBox class="splitRow" alignItems="Stretch" width="100%">
 								<VBox class="splitPanel chartPanel">
 									<HBox class="panelHeading" alignItems="Center"><core:Icon src="sap-icon://bar-chart"/><Title text="Top materials by value" level="H3"/></HBox>
-									<cc:ChartContainer id="topChartContainer" showFullScreen="true" showLegend="false" showPersonalization="false" autoAdjustHeight="true">
+					<cc:ChartContainer id="topChartContainer" class="ageChartContainer" showFullScreen="false" showLegend="false" showLegendButton="false" showZoom="false" showPersonalization="false" autoAdjustHeight="true">
 										<cc:content>
 											<cc:ChartContainerContent icon="sap-icon://bar-chart" title="Top 5 stock values">
 												<cc:content>
-													<viz:VizFrame id="topVizFrame" vizType="bar" height="330px" width="100%" uiConfig="{applicationSet:'fiori'}">
+							<viz:VizFrame id="topVizFrame" vizType="bar" height="350px" width="100%" uiConfig="{applicationSet:'fiori'}">
 														<viz:dataset>
 															<viz.data:FlattenedDataset data="{chart>/topMaterials}">
 																<viz.data:dimensions><viz.data:DimensionDefinition name="Material" value="{chart>material}"/></viz.data:dimensions>
@@ -104,10 +105,11 @@
 											</cc:ChartContainerContent>
 										</cc:content>
 									</cc:ChartContainer>
-								</VBox>
+								<Text id="topChartEmpty" text="No stock values to chart for this selection." class="chartEmptyState" visible="false"/>
+				</VBox>
 								<VBox class="splitPanel tablePanel">
 									<HBox class="panelHeading" alignItems="Center"><core:Icon src="sap-icon://table-view"/><Title text="Top 5 by plant value" level="H3"/></HBox>
-									<table:Table id="topTable" class="bucketTable" rows="{report>/topMaterials}" visibleRowCount="5" selectionMode="None"
+					<table:Table id="topTable" class="bucketTable" width="100%" rows="{report>/topMaterials}" visibleRowCount="5" rowHeight="54" selectionMode="None"
 										enableColumnReordering="false">
 										<table:columns>
 											<table:Column width="3rem"><Label text="#"/>
