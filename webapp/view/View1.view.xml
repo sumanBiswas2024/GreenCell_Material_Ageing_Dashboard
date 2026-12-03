@@ -141,7 +141,8 @@
 													<Text text="{report>label}"/>
 												</table:template>
 											</table:Column>
-											<table:Column width="5.5rem" hAlign="End" sortProperty="quantity" filterProperty="quantityText" showSortMenuEntry="true" showFilterMenuEntry="true">
+											<table:Column width="5.5rem" hAlign="End" sortProperty="quantity" filterProperty="quantityText" showSortMenuEntry="true"
+												showFilterMenuEntry="true">
 												<Label text="Quantity"/>
 												<table:template>
 													<Text text="{report>quantityText}"/>
@@ -153,7 +154,8 @@
 													<Text text="{report>valueText}"/>
 												</table:template>
 											</table:Column>
-											<table:Column width="5.5rem" hAlign="End" sortProperty="shareValue" filterProperty="share" showSortMenuEntry="true" showFilterMenuEntry="true">
+											<table:Column width="5.5rem" hAlign="End" sortProperty="shareValue" filterProperty="share" showSortMenuEntry="true"
+												showFilterMenuEntry="true">
 												<Label text="% of value"/>
 												<table:template>
 													<Text text="{report>share}"/>
@@ -176,29 +178,49 @@
 							</HBox>
 							<HBox class="splitRow topSplitRow" alignItems="Stretch" width="100%">
 								<VBox class="splitPanel chartPanel topCombinedPanel">
-									<cc:ChartContainer id="topChartContainer" class="ageChartContainer topFiveChartContainer" showFullScreen="false" showLegend="false" showLegendButton="false" showZoom="false" showPersonalization="false" autoAdjustHeight="true">
+									<cc:ChartContainer id="topChartContainer" class="ageChartContainer topFiveChartContainer" showFullScreen="false" showLegend="false"
+										showLegendButton="false" showZoom="false" showPersonalization="false" autoAdjustHeight="true">
 										<cc:content>
 											<cc:ChartContainerContent icon="sap-icon://bar-chart" title="Top 5 stock values">
 												<cc:content>
 													<viz:VizFrame id="topVizFrame" vizType="column" height="350px" width="100%" uiConfig="{applicationSet:'fiori'}">
-													<viz:dataset><viz.data:FlattenedDataset data="{chart>/topMaterials}"><viz.data:dimensions><viz.data:DimensionDefinition name="Material" value="{chart>material}"/></viz.data:dimensions><viz.data:measures><viz.data:MeasureDefinition name="Stock value" value="{chart>value}"/></viz.data:measures></viz.data:FlattenedDataset></viz:dataset>
+														<viz:dataset>
+															<viz.data:FlattenedDataset data="{chart>/topMaterials}">
+																<viz.data:dimensions><viz.data:DimensionDefinition name="Material" value="{chart>material}"/></viz.data:dimensions>
+																<viz.data:measures><viz.data:MeasureDefinition name="Stock value" value="{chart>value}"/></viz.data:measures>
+															</viz.data:FlattenedDataset>
+														</viz:dataset>
 														<viz:feeds><viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Stock value"/><viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Material"/></viz:feeds>
 													</viz:VizFrame>
 												</cc:content>
 											</cc:ChartContainerContent>
 											<cc:ChartContainerContent icon="sap-icon://table-view" title="Top 5 materials">
 												<cc:content>
-												<table:Table id="topTable" class="bucketTable topFiveTable" width="100%" rows="{report>/topMaterials}" visibleRowCount="5" rowHeight="56" selectionMode="None" enableColumnReordering="false">
+													<table:Table id="topTable" class="bucketTable topFiveTable" width="100%" rows="{report>/topMaterials}" visibleRowCount="5" rowHeight="56"
+														selectionMode="None" enableColumnReordering="false">
 														<table:toolbar>
 															<Toolbar class="panelToolbar tableToolbar"><core:Icon src="sap-icon://table-view"/><Title text="Highest-value materials" level="H3"/><ToolbarSpacer/><ObjectStatus id="topRowsCount" text="0 materials" state="Information"/></Toolbar>
 														</table:toolbar>
 														<table:columns>
-										<table:Column width="3.5rem" hAlign="Center" sortProperty="rank" filterProperty="rank" showSortMenuEntry="true" showFilterMenuEntry="true"><Label text="#"/><table:template><Text text="{report>rank}" textAlign="Center" width="100%"/></table:template></table:Column>
-										<table:Column width="9rem" sortProperty="Material" filterProperty="Material" showSortMenuEntry="true" showFilterMenuEntry="true"><Label text="Material"/><table:template><Text text="{report>Material}"/></table:template></table:Column>
-										<table:Column width="38rem" sortProperty="MaterialDescription" filterProperty="MaterialDescription" showSortMenuEntry="true" showFilterMenuEntry="true"><Label text="Description"/><table:template><Text text="{report>MaterialDescription}" tooltip="{report>MaterialDescription}"/></table:template></table:Column>
-										<table:Column width="9.75rem" hAlign="End" sortProperty="rawValue" filterProperty="value" showSortMenuEntry="true" showFilterMenuEntry="true"><Label text="Stock value"/><table:template><Text text="{report>value}" textAlign="End" width="100%"/></table:template></table:Column>
-										<table:Column width="9.75rem" hAlign="End" sortProperty="shareValue" filterProperty="share" showSortMenuEntry="true" showFilterMenuEntry="true"><Label text="% plant value"/><table:template><Text text="{report>share}" textAlign="End" width="100%"/></table:template></table:Column>
-															</table:columns>
+															<table:Column width="3.5rem" hAlign="Center" sortProperty="rank" filterProperty="rank" showSortMenuEntry="true" showFilterMenuEntry="true"><Label text="#"/>
+																<table:template><Text text="{report>rank}" textAlign="Center" width="100%"/></table:template>
+															</table:Column>
+															<table:Column width="9rem" sortProperty="Material" filterProperty="Material" showSortMenuEntry="true" showFilterMenuEntry="true"><Label text="Material"/>
+																<table:template><Text text="{report>Material}"/></table:template>
+															</table:Column>
+															<table:Column width="38rem" sortProperty="MaterialDescription" filterProperty="MaterialDescription" showSortMenuEntry="true"
+																showFilterMenuEntry="true"><Label text="Description"/>
+																<table:template><Text text="{report>MaterialDescription}" tooltip="{report>MaterialDescription}"/></table:template>
+															</table:Column>
+															<table:Column width="9.75rem" hAlign="End" sortProperty="rawValue" filterProperty="value" showSortMenuEntry="true"
+																showFilterMenuEntry="true"><Label text="Stock value"/>
+																<table:template><Text text="{report>value}" textAlign="End" width="100%"/></table:template>
+															</table:Column>
+															<table:Column width="9.75rem" hAlign="End" sortProperty="shareValue" filterProperty="share" showSortMenuEntry="true"
+																showFilterMenuEntry="true"><Label text="% plant value"/>
+																<table:template><Text text="{report>share}" textAlign="End" width="100%"/></table:template>
+															</table:Column>
+														</table:columns>
 													</table:Table>
 												</cc:content>
 											</cc:ChartContainerContent>
@@ -215,7 +237,12 @@
 										<Text text="Age bucket columns show stock value" class="mutedText"/>
 									</VBox>
 								</HBox>
-								<ObjectStatus id="pagingInfo" text="0 materials" state="Information" class="materialCountBadge"/>
+								<HBox class="headerActions" alignItems="Center">
+									<Button id="exportDetailsButton" text="Export to Excel" icon="sap-icon://excel-attachment" type="Transparent" press="onExportDetails"
+										tooltip="Export material detail rows to Excel" class="detailExportButton"/>
+									<ObjectStatus id="pagingInfo" text="0 materials" state="Information" class="materialCountBadge"/>
+									
+								</HBox>
 							</HBox>
 							<table:Table id="detailTable" class="detailTable" rows="{report>/items}" visibleRowCount="12" selectionMode="None"
 								enableColumnReordering="false" threshold="100">
@@ -226,13 +253,15 @@
 											<Text text="{report>Material}"/>
 										</table:template>
 									</table:Column>
-									<table:Column width="17rem" sortProperty="MaterialDescription" filterProperty="MaterialDescription" showSortMenuEntry="true" showFilterMenuEntry="true">
+									<table:Column width="17rem" sortProperty="MaterialDescription" filterProperty="MaterialDescription" showSortMenuEntry="true"
+										showFilterMenuEntry="true">
 										<Label text="Description"/>
 										<table:template>
 											<Text text="{report>MaterialDescription}"/>
 										</table:template>
 									</table:Column>
-									<table:Column width="8rem" sortProperty="PlantStorageLocation" filterProperty="PlantStorageLocation" showSortMenuEntry="true" showFilterMenuEntry="true">
+									<table:Column width="8rem" sortProperty="PlantStorageLocation" filterProperty="PlantStorageLocation" showSortMenuEntry="true"
+										showFilterMenuEntry="true">
 										<Label text="Plant / SLoc"/>
 										<table:template>
 											<HBox>
@@ -240,43 +269,50 @@
 											</HBox>
 										</table:template>
 									</table:Column>
-									<table:Column width="7rem" hAlign="End" sortProperty="sort_TotalStockQuantity" filterProperty="TotalStockQuantity" showSortMenuEntry="true" showFilterMenuEntry="true">
+									<table:Column width="7rem" hAlign="End" sortProperty="sort_TotalStockQuantity" filterProperty="TotalStockQuantity" showSortMenuEntry="true"
+										showFilterMenuEntry="true">
 										<Label text="Quantity"/>
 										<table:template>
 											<Text text="{report>TotalStockQuantity}"/>
 										</table:template>
 									</table:Column>
-									<table:Column width="8rem" hAlign="End" sortProperty="sort_TotalStockValue" filterProperty="TotalStockValue" showSortMenuEntry="true" showFilterMenuEntry="true">
+									<table:Column width="8rem" hAlign="End" sortProperty="sort_TotalStockValue" filterProperty="TotalStockValue" showSortMenuEntry="true"
+										showFilterMenuEntry="true">
 										<Label text="Total value"/>
 										<table:template>
 											<Text text="{report>TotalStockValue}"/>
 										</table:template>
 									</table:Column>
-									<table:Column width="7rem" hAlign="End" sortProperty="sort_Value0To30Days" filterProperty="Value0To30Days" showSortMenuEntry="true" showFilterMenuEntry="true">
+									<table:Column width="7rem" hAlign="End" sortProperty="sort_Value0To30Days" filterProperty="Value0To30Days" showSortMenuEntry="true"
+										showFilterMenuEntry="true">
 										<Label text="0-30"/>
 										<table:template>
 											<Text text="{report>Value0To30Days}"/>
 										</table:template>
 									</table:Column>
-									<table:Column width="7rem" hAlign="End" sortProperty="sort_Value30To90Days" filterProperty="Value30To90Days" showSortMenuEntry="true" showFilterMenuEntry="true">
+									<table:Column width="7rem" hAlign="End" sortProperty="sort_Value30To90Days" filterProperty="Value30To90Days" showSortMenuEntry="true"
+										showFilterMenuEntry="true">
 										<Label text="30-90"/>
 										<table:template>
 											<Text text="{report>Value30To90Days}"/>
 										</table:template>
 									</table:Column>
-									<table:Column width="7rem" hAlign="End" sortProperty="sort_Value90To180Days" filterProperty="Value90To180Days" showSortMenuEntry="true" showFilterMenuEntry="true">
+									<table:Column width="7rem" hAlign="End" sortProperty="sort_Value90To180Days" filterProperty="Value90To180Days" showSortMenuEntry="true"
+										showFilterMenuEntry="true">
 										<Label text="90-180"/>
 										<table:template>
 											<Text text="{report>Value90To180Days}"/>
 										</table:template>
 									</table:Column>
-									<table:Column width="7rem" hAlign="End" sortProperty="sort_Value180To365Days" filterProperty="Value180To365Days" showSortMenuEntry="true" showFilterMenuEntry="true">
+									<table:Column width="7rem" hAlign="End" sortProperty="sort_Value180To365Days" filterProperty="Value180To365Days" showSortMenuEntry="true"
+										showFilterMenuEntry="true">
 										<Label text="180-365"/>
 										<table:template>
 											<Text text="{report>Value180To365Days}"/>
 										</table:template>
 									</table:Column>
-									<table:Column width="7rem" hAlign="End" sortProperty="sort_ValueOver365Days" filterProperty="ValueOver365Days" showSortMenuEntry="true" showFilterMenuEntry="true">
+									<table:Column width="7rem" hAlign="End" sortProperty="sort_ValueOver365Days" filterProperty="ValueOver365Days" showSortMenuEntry="true"
+										showFilterMenuEntry="true">
 										<Label text="Over 365*"/>
 										<table:template>
 											<Text text="{report>ValueOver365Days}"/>

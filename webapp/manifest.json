@@ -50,13 +50,14 @@
 			"type": "XML"
 		},
 		"dependencies": {
-			"minUI5Version": "1.30.0",
+			"minUI5Version": "1.50.0",
 			"libs": {
 				"sap.collaboration": {},
 				"sap.m": {},
 				"sap.suite.ui.commons": {},
 				"sap.ui.comp": {},
 				"sap.ui.core": {},
+				"sap.ui.export": {},
 				"sap.ui.layout": {},
 				"sap.ui.table": {},
 				"sap.viz": {},

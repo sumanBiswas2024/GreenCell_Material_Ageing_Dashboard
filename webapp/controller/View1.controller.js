@@ -1,7 +1,7 @@
 sap.ui.define([
 	"sap/ui/core/mvc/Controller", "sap/ui/model/json/JSONModel", "sap/ui/model/Filter", "sap/ui/model/FilterOperator",
-	"sap/m/SelectDialog", "sap/m/StandardListItem", "sap/ui/model/Sorter"
-], function(Controller, JSONModel, Filter, FilterOperator, SelectDialog, StandardListItem, Sorter) {
+	"sap/m/SelectDialog", "sap/m/StandardListItem", "sap/ui/model/Sorter", "sap/ui/export/Spreadsheet"
+], function(Controller, JSONModel, Filter, FilterOperator, SelectDialog, StandardListItem, Sorter, Spreadsheet) {
 	"use strict";
 	var PAGE_SIZE = 500;
 	return Controller.extend("Z_Material_Ageing_Report_GC.controller.View1", {
@@ -510,6 +510,57 @@ sap.ui.define([
 			link.click();
 			URL.revokeObjectURL(link.href);
 			this._log("info", "Ageing bucket summary exported to CSV.");
+		},
+		onExportDetails: function() {
+			var binding = this.byId("detailTable").getBinding("rows"),
+				contexts = binding ? binding.getContexts(0, binding.getLength()) : [],
+				rows = contexts.map(function(context) { return context.getObject(); });
+			if (!rows.length) {
+				this._showMessage("There are no material detail rows to export.", "Warning");
+				return;
+			}
+			var columns = [
+				{ label: "Material", property: "Material", type: "String" },
+				{ label: "Description", property: "MaterialDescription", type: "String" },
+				{ label: "Plant", property: "Plant", type: "String" },
+				{ label: "Storage location", property: "StorageLocation", type: "String" },
+				{ label: "Base unit", property: "BaseUnitOfMeasure", type: "String" },
+				{ label: "Total stock quantity", property: "TotalStockQuantity", type: "Number", scale: 3 },
+				{ label: "Currency", property: "Currency", type: "String" },
+				{ label: "Total stock value", property: "TotalStockValue", type: "Number", scale: 2 },
+				{ label: "Stock 0-30 days", property: "Stock0To30Days", type: "Number", scale: 3 },
+				{ label: "Value 0-30 days", property: "Value0To30Days", type: "Number", scale: 2 },
+				{ label: "Stock 30-90 days", property: "Stock30To90Days", type: "Number", scale: 3 },
+				{ label: "Value 30-90 days", property: "Value30To90Days", type: "Number", scale: 2 },
+				{ label: "Stock 90-180 days", property: "Stock90To180Days", type: "Number", scale: 3 },
+				{ label: "Value 90-180 days", property: "Value90To180Days", type: "Number", scale: 2 },
+				{ label: "Stock 180-365 days", property: "Stock180To365Days", type: "Number", scale: 3 },
+				{ label: "Value 180-365 days", property: "Value180To365Days", type: "Number", scale: 2 },
+				{ label: "Stock over 365 days", property: "StockOver365Days", type: "Number", scale: 3 },
+				{ label: "Value over 365 days", property: "ValueOver365Days", type: "Number", scale: 2 },
+				{ label: "Risk category", property: "RiskCategory", type: "String" }
+			],
+				spreadsheet = new Spreadsheet({
+					workbook: {
+						columns: columns,
+						context: {
+							sheetName: "Material Details",
+							title: "Material Ageing Details",
+							application: "Material Ageing Dashboard"
+						}
+					},
+					dataSource: rows,
+					fileName: "material-ageing-details.xlsx"
+				}),
+				that = this;
+			spreadsheet.build().then(function() {
+				that._log("info", rows.length + " material detail rows exported to Excel.");
+				spreadsheet.destroy();
+			}).catch(function(error) {
+				that._log("error", "Material detail Excel export failed", error);
+				that._showMessage("Material details could not be exported to Excel.", "Error");
+				spreadsheet.destroy();
+			});
 		},
 		_showMessage: function(text, type) {
 			var strip = this.byId("messageStrip");

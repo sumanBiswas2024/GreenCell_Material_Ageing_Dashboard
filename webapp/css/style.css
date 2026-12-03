@@ -448,6 +448,25 @@
     gap: 0.7rem;
 }
 
+.headerActions {
+    gap: 0.55rem;
+    flex: 0 0 auto;
+}
+
+.detailExportButton .sapMBtnInner {
+    height: 2.35rem;
+    padding: 0 0.8rem;
+    border: 1px solid #dce7ef;
+    border-radius: 9px;
+    background: #fff;
+}
+
+.detailExportButton .sapMBtnContent,
+.detailExportButton .sapMBtnIcon {
+    color: var(--age-teal) !important;
+    font-weight: 650;
+}
+
 .sectionIcon {
     box-sizing: content-box;
     padding: 0.48rem;
