@@ -28,30 +28,46 @@
 .emptyState .sapMTitle { margin-top:.35rem; color:var(--age-ink); }
 .emptyState .sapMText { max-width:32rem; color:#6f6269; }
 .emptyIcon { font-size:2.1rem; color:var(--age-red); padding:1.1rem; border-radius:50%; background:#fde9eb; }
-.summaryRow { gap:.85rem; width:100%; box-sizing:border-box; margin:.15rem 0 1.45rem; }
-.metricCard { box-sizing:border-box; padding:1rem 1.15rem; min-width:0; flex:1 1 0; }
-.metricLabel { color:var(--age-muted); font-size:.8rem; margin-bottom:.35rem; }
+.summaryRow { gap:.7rem; width:100%; box-sizing:border-box; margin:.15rem 0 1.45rem; align-items:stretch; }
+.metricCard { box-sizing:border-box; padding:.9rem 1rem; min-width:0; flex:1 1 0; }
+.metricLabel { color:var(--age-muted); font-size:.8rem; margin-bottom:.25rem; }
+.metricFormula { color:var(--age-muted)!important; font-size:.7rem!important; line-height:1.25!important; margin-top:.3rem; }
 .metricCard .sapMObjectNumberText { color:#332c32; font-size:1.45rem; font-weight:700; }
 .metricValue { display:block; color:#332c32!important; font-size:1.45rem!important; font-weight:700; line-height:1.25; }
 .accentMetric { background:#fff5f5; border-color:#f2d9dc; }
-.sectionHeading { margin:0 0 .7rem; }
+.freshMetric { background:#f4fbf8; border-color:#d9eee5; }
+.freshMetric .sapMObjectNumberText { color:#267454; }
+.sectionHeading { box-sizing:border-box; min-height:3rem; margin:0 0 .7rem; padding:.4rem 1rem; background:#fff; border:1px solid var(--age-line); border-radius:12px; box-shadow:0 4px 16px rgba(78,35,41,.035); }
 .sectionHeading .sapMTitle { color:var(--age-ink); font-weight:700; }
 .sectionHeading .sapMObjStatus { align-self:flex-start; margin-top:.15rem; }
-.splitRow { gap:1rem; margin-bottom:1.45rem; }
+.splitRow { gap:1rem; width:100%; box-sizing:border-box; margin-bottom:1.45rem; }
 .splitPanel { box-sizing:border-box; min-width:0; width:calc(50% - .5rem); flex:1 1 0; height:440px; overflow:hidden; padding:.95rem 1rem 1rem; }
-.panelHeading { gap:.5rem; min-height:2.25rem; padding:0 .15rem .55rem; border-bottom:1px solid #f3ebec; color:var(--age-red); }
-.panelHeading .sapMTitle { color:#3a3036; font-weight:650; }
+.ageSplitRow .splitPanel { height:400px; }
+.topSplitRow .splitPanel { height:410px; }
+.panelToolbar { box-sizing:border-box; flex:0 0 auto; gap:.65rem; min-height:3rem; padding:.35rem .8rem; margin-bottom:.65rem; background:#fff8f8; border:1px solid var(--age-line); border-radius:9px; }
+.panelToolbar .sapMTitle { color:#3a3036; font-size:.98rem; font-weight:650; }
+.panelToolbar .sapUiIcon { color:var(--age-red); }
+.tableToolbar .sapMObjStatus { padding:.22rem .55rem; background:#fff; border:1px solid var(--age-line); border-radius:20px; }
+.tableToolbar .sapMBtnInner { border-radius:7px; }
+.detailToolbar { margin:.1rem 0 .65rem; background:#fff; }
+.detailToolbar .sapMTitle { font-size:1.08rem; }
 .chartPanel { display:flex; flex-direction:column; }
 .chartPanel .sapSuiteUiCommonsChartContainer { flex:1 1 auto; min-height:0; height:calc(100% - 2.8rem)!important; }
 .chartPanel .sapSuiteUiCommonsChartContainerContent { height:100%; }
-.chartPanel .sapVizFrame { min-height:340px; }
+.chartPanel .sapVizFrame { min-height:0; }
+.ageSplitRow .sapVizFrame { height:280px!important; }
+.topSplitRow .sapVizFrame { height:290px!important; }
 .chartEmptyState { display:flex; flex:1 1 auto; min-height:300px; align-items:center; justify-content:center; text-align:center; color:var(--age-muted); background:#fffafa; border-radius:10px; }
-.tablePanel .sapMListTblCnt { overflow-y:auto; height:calc(100% - 2.4rem); }
-.bucketTable { height:calc(100% - 2.4rem); overflow:auto; }
-.tablePanel .sapUiTable { width:100%!important; flex:1 1 auto; }
+.tablePanel { display:flex; flex-direction:column; }
+.bucketTable { width:100%!important; height:auto!important; overflow:hidden; flex:0 0 auto; }
+.tablePanel .sapUiTable { width:100%!important; flex:0 0 auto; }
 .tablePanel .sapUiTableCnt { border:0; }
 .tablePanel .sapUiTableColHdrCnt { background:#fff8f8; }
 .tablePanel .sapUiTableCell,.detailTable .sapUiTableCell { border-color:#f3ebec; }
+.topFiveTable .sapUiTableCell .sapMText { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.topFiveTable .sapUiTableColCell .sapMLabel { white-space:nowrap; }
+.tablePanel .sapUiTableVSb { display:none!important; }
+.tablePanel .sapUiTableHSb { display:none!important; }
 .derivedNote { color:#85757b!important; font-size:.76rem; margin:-.75rem 0 1rem .15rem; }
 .bucketTable .sapMListTblHeaderCell,.detailTable .sapMListTblHeaderCell { background:#fff8f8; color:#6a5359; }
 .bucketTable .sapMListTblCell,.detailTable .sapMListTblCell { border-color:#f3ebec; }
@@ -60,5 +76,7 @@
 .detailTable .sapMListTblHeader { background:#fff8f8; }
 .detailTable .sapMListTblCell .sapMText { color:#453a40; }
 .sapMDialog .sapMBtnEmphasized,.sapMDialog .sapMBtnEmphasized:hover { background:var(--age-red); border-color:var(--age-red); }
-@media (max-width: 900px) { .pageShell { padding:1rem; } .splitRow { flex-direction:column; } .splitPanel { width:100%; flex-basis:auto; height:390px; } .filterField { width:100%; flex-basis:100%; } .filterActions { padding-top:0; } }
-@media (max-width: 600px) { .pageShell { padding:.7rem; } .brandBlock .sapMTitle { font-size:1.25rem; } .liveBadge { display:none; } .metricCard { min-width:calc(50% - .5rem); } .splitPanel { height:360px; padding:.65rem; } }
+@media (max-width: 1150px) { .metricCard { flex:1 1 calc(33.333% - .5rem); } }
+@media (max-width: 1200px) { .splitRow { flex-direction:column; } .splitPanel { width:100%; flex-basis:auto; } }
+@media (max-width: 900px) { .pageShell { padding:1rem; } .filterField { width:100%; flex-basis:100%; } .filterActions { padding-top:0; } }
+@media (max-width: 600px) { .pageShell { padding:.7rem; } .brandBlock .sapMTitle { font-size:1.25rem; } .liveBadge { display:none; } .metricCard { flex:1 1 calc(50% - .5rem); } .splitPanel,.ageSplitRow .splitPanel,.topSplitRow .splitPanel { height:410px; padding:.65rem; } .panelToolbar { padding:.3rem .55rem; } .panelToolbar .sapMTitle { font-size:.9rem; } }

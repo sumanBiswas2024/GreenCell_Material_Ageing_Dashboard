@@ -52,6 +52,22 @@ sap.ui.define([
 			var fraction = parts[1].replace(/0+$/, "");
 			return fraction ? whole + "." + fraction : whole;
 		},
+		_sumField: function(rows, field) {
+			return rows.reduce(function(total, row) {
+				return total + (Number(row[field]) || 0);
+			}, 0);
+		},
+		_getDistinctMaterialCount: function(rows) {
+			var materials = Object.create(null);
+			rows.forEach(function(row) {
+				var material = String(row.Material || "").trim();
+				if (material) { materials[material] = true; }
+			});
+			return Object.keys(materials).length;
+		},
+		_formatPercent: function(value, total) {
+			return (total ? (value / total * 100) : 0).toFixed(1);
+		},
 		_setVizProperties: function() {
 			var frame = this.byId("ageVizFrame");
 			if (!frame) {
@@ -306,7 +322,7 @@ sap.ui.define([
 			this.byId("emptyState").setVisible(false);
 			this.byId("resultsArea").setVisible(true);
 			this._updateSummary(rows);
-			this._showMessage("Loaded " + this._formatInteger(rows.length) + " materials.", "Success");
+			this._showMessage("Loaded " + this._formatInteger(this._getDistinctMaterialCount(rows)) + " materials from " + this._formatInteger(rows.length) + " plant/storage records.", "Success");
 			this._log("info", "Report completed; " + rows.length + " rows loaded across paged reads.");
 		},
 		_updateSummary: function(rows) {
@@ -326,74 +342,87 @@ sap.ui.define([
 					label: "180-365 days",
 					quantity: "Stock180To365Days",
 					value: "Value180To365Days"
+				}, {
+					label: "Over 365 days",
+					quantity: "StockOver365Days",
+					value: "ValueOver365Days"
 				}],
-				totalQty = 0,
-				totalValue = 0,
-				oldValue = 0;
+				totalQty = this._sumField(rows, "TotalStockQuantity"),
+				totalValue = this._sumField(rows, "TotalStockValue"),
+				materialCount = this._getDistinctMaterialCount(rows);
+			var riskRank = { low: 1, medium: 2, watch: 2, high: 3, critical: 4 };
+			function summarizeRisk(bucketRows) {
+				var chosen = "";
+				bucketRows.forEach(function(row) {
+					var candidate = String(row.RiskCategory || "").trim();
+					if (candidate && (!chosen || (riskRank[candidate.toLowerCase()] || 0) > (riskRank[chosen.toLowerCase()] || 0))) {
+						chosen = candidate;
+					}
+				});
+				return {
+					risk: chosen || "—",
+					riskState: /high|critical/i.test(chosen) ? "Error" : (/medium|watch/i.test(chosen) ? "Warning" : (chosen ? "Success" : "None"))
+				};
+			}
 			var buckets = defs.map(function(def) {
 				var bucket = {
 					label: def.label,
 					quantity: 0,
 					value: 0
 				};
+				var contributingRows = [];
 				rows.forEach(function(row) {
 					bucket.quantity += Number(row[def.quantity]) || 0;
 					bucket.value += Number(row[def.value]) || 0;
+					if ((Number(row[def.quantity]) || 0) !== 0 || (Number(row[def.value]) || 0) !== 0) {
+						contributingRows.push(row);
+					}
 				});
+			Object.assign(bucket, summarizeRisk(contributingRows.length ? contributingRows : rows));
 				return bucket;
 			});
-			rows.forEach(function(row) {
-				totalQty += Number(row.TotalStockQuantity) || 0;
-				totalValue += Number(row.TotalStockValue) || 0;
-			});
-			var knownQty = buckets.reduce(function(sum, b) {
-					return sum + b.quantity;
-				}, 0),
-				knownValue = buckets.reduce(function(sum, b) {
-					return sum + b.value;
-				}, 0);
-			var derivedQty = totalQty - knownQty,
-				derivedValue = totalValue - knownValue;
-			rows.forEach(function(row) {
-				row.DerivedOver365Quantity = (Number(row.TotalStockQuantity) || 0) - (Number(row.Stock0To30Days) || 0) - (Number(row.Stock30To90Days) ||
-					0) - (Number(row.Stock90To180Days) || 0) - (Number(row.Stock180To365Days) || 0);
-				row.DerivedOver365Value = (Number(row.TotalStockValue) || 0) - (Number(row.Value0To30Days) || 0) - (Number(row.Value30To90Days) ||
-					0) - (Number(row.Value90To180Days) || 0) - (Number(row.Value180To365Days) || 0);
-			});
-			buckets.push({
-				label: "Over 365 days*",
-				quantity: derivedQty,
-				value: derivedValue
-			});
-			oldValue = buckets[4].value;
 			buckets.forEach(function(bucket) {
-				bucket.share = totalValue ? (bucket.value / totalValue * 100).toFixed(1) + "%" : "0.0%";
-			});
-			buckets.push({
+				bucket.share = this._formatPercent(bucket.value, totalValue) + "%";
+				bucket.valueText = this._formatDecimal(bucket.value, 2);
+				bucket.quantityText = this._formatDecimal(bucket.quantity, 3);
+			}, this);
+			buckets.push(Object.assign({
 				label: "Total",
 				quantity: totalQty,
 				value: totalValue,
-				share: totalValue ? "100.0%" : "0.0%"
+				quantityText: this._formatDecimal(totalQty, 3),
+				valueText: this._formatDecimal(totalValue, 2),
+				share: this._formatPercent(totalValue, totalValue) + "%"
+			}, summarizeRisk(rows)));
+			var materialTotals = Object.create(null),
+				top = [];
+			rows.forEach(function(row, index) {
+				var material = String(row.Material || "").trim(),
+					key = material || ("__unidentified_" + index),
+					group = materialTotals[key];
+				if (!group) {
+					group = materialTotals[key] = {
+						Material: material || "—",
+						MaterialDescription: row.MaterialDescription || "",
+						rawValue: 0
+					};
+					top.push(group);
+				}
+				group.rawValue += Number(row.TotalStockValue) || 0;
+				if (!group.MaterialDescription && row.MaterialDescription) { group.MaterialDescription = row.MaterialDescription; }
 			});
-			var top = rows.slice().sort(function(a, b) {
-					return (Number(b.TotalStockValue) || 0) - (Number(a.TotalStockValue) || 0);
-				}).slice(0, 5),
-				running = 0,
-				that = this;
-			top = top.map(function(row, index) {
-				var value = Number(row.TotalStockValue) || 0,
-					share = totalValue ? value / totalValue * 100 : 0;
-				running += share;
+			top = top.sort(function(a, b) {
+				return b.rawValue - a.rawValue;
+			}).slice(0, 5).map(function(material, index) {
 				return {
 					rank: index + 1,
-					Material: row.Material,
-					MaterialDescription: row.MaterialDescription,
-					value: that._formatDecimal(value, 2),
-					rawValue: value,
-					share: share.toFixed(1) + "%",
-					cumulative: running.toFixed(1) + "%"
+					Material: material.Material,
+					MaterialDescription: material.MaterialDescription,
+					value: this._formatDecimal(material.rawValue, 2),
+					rawValue: material.rawValue,
+					share: this._formatPercent(material.rawValue, totalValue) + "%"
 				};
-			});
+			}, this);
 			var hasAgeValues = buckets.slice(0, 5).some(function(bucket) { return Number(bucket.value) > 0; });
 			var hasTopValues = top.some(function(material) { return material.rawValue > 0; });
 			this.byId("ageChartContainer").setVisible(hasAgeValues);
@@ -403,6 +432,8 @@ sap.ui.define([
 			this.getView().getModel("report").setProperty("/items", rows);
 			this.getView().getModel("report").setProperty("/buckets", buckets);
 			this.getView().getModel("report").setProperty("/topMaterials", top);
+			this.byId("bucketRowsCount").setText(buckets.length + " buckets");
+			this.byId("topRowsCount").setText(top.length + (top.length === 1 ? " material" : " materials"));
 			this.getView().getModel("chart").setProperty("/buckets", buckets.slice(0, 5).map(function(b) {
 				return {
 					label: b.label,
@@ -415,11 +446,12 @@ sap.ui.define([
 					value: m.rawValue
 				};
 			}));
-			this.byId("totalMaterials").setText(this._formatInteger(rows.length));
+			this.byId("totalMaterials").setText(this._formatInteger(materialCount));
 			this.byId("totalQuantity").setNumber(this._formatDecimal(totalQty, 3));
 			this.byId("totalValue").setNumber(this._formatDecimal(totalValue, 2));
-			this.byId("overAgeValue").setNumber(this._formatDecimal(buckets[3].value + derivedValue, 2));
-			this.byId("resultCount").setText(this._formatInteger(rows.length) + " materials");
+			this.byId("overAgeValue").setNumber(this._formatPercent(buckets[3].value + buckets[4].value, totalValue));
+			this.byId("freshStockValue").setNumber(this._formatPercent(buckets[0].value + buckets[1].value, totalValue));
+			this.byId("resultCount").setText(this._formatInteger(materialCount) + " materials");
 		},
 		onClear: function() {
 			this.byId("plantInput").setValue("");
@@ -446,9 +478,9 @@ sap.ui.define([
 		},
 		onExport: function() {
 			var buckets = this.getView().getModel("report").getProperty("/buckets") || [],
-				lines = ["Age band,Stock quantity,Stock value,Share"];
+				lines = ["Age band,Stock quantity,Stock value,Share,Risk"];
 			buckets.forEach(function(b) {
-				lines.push([b.label, b.quantity, b.value, b.share].join(","));
+				lines.push([b.label, b.quantity, b.value, b.share, b.risk].join(","));
 			});
 			var blob = new Blob(["\uFEFF" + lines.join("\r\n")], {
 					type: "text/csv;charset=utf-8;"

@@ -30,16 +30,18 @@
 						</VBox>
 						<VBox id="resultsArea" visible="false" class="resultsArea">
 							<HBox class="summaryRow" wrap="Wrap">
-								<VBox class="metricCard"><Text text="Materials" class="metricLabel"/><Text id="totalMaterials" text="0" class="metricValue"/></VBox>
-								<VBox class="metricCard"><Text text="Total stock quantity" class="metricLabel"/><ObjectNumber id="totalQuantity" number="0" unit=""/></VBox>
-								<VBox class="metricCard"><Text text="Total stock value" class="metricLabel"/><ObjectNumber id="totalValue" number="0"/></VBox>
-								<VBox class="metricCard accentMetric"><Text text="Aged over 180 days" class="metricLabel"/><ObjectNumber id="overAgeValue" number="0" state="Error"/></VBox>
+								<VBox class="metricCard"><Text text="Materials" class="metricLabel"/><Text id="totalMaterials" text="0" class="metricValue"/><Text text="Distinct material numbers" class="metricFormula"/></VBox>
+								<VBox class="metricCard"><Text text="Total stock quantity" class="metricLabel"/><ObjectNumber id="totalQuantity" number="0" unit=""/><Text text="Sum of backend quantities" class="metricFormula"/></VBox>
+								<VBox class="metricCard"><Text text="Total stock value" class="metricLabel"/><ObjectNumber id="totalValue" number="0"/><Text text="Sum of backend stock values" class="metricFormula"/></VBox>
+								<VBox class="metricCard accentMetric"><Text text="Aged over 180 days" class="metricLabel"/><ObjectNumber id="overAgeValue" number="0.0" unit="% of value" state="Error"/><Text text="(180–365 + over 365 value) ÷ total value × 100" class="metricFormula"/></VBox>
+								<VBox class="metricCard freshMetric"><Text text="Fresh stock (0–90 days)" class="metricLabel"/><ObjectNumber id="freshStockValue" number="0.0" unit="% of value" state="Success"/><Text text="(0–30 + 30–90 value) ÷ total value × 100" class="metricFormula"/></VBox>
 							</HBox>
-							<HBox class="sectionHeading" alignItems="Start">
-								<VBox><Title text="2. Stock by age bucket" level="H2"/><Text text="Stock value distribution by age band" class="mutedText"/></VBox><ToolbarSpacer/><ObjectStatus id="resultCount" text="0 materials"/></HBox>
-							<HBox class="splitRow" alignItems="Stretch" width="100%">
+							<HBox class="sectionHeading" alignItems="Center">
+								<Title text="2. Stock by age bucket" level="H2"/><ToolbarSpacer/><ObjectStatus id="resultCount" text="0 materials"/>
+							</HBox>
+							<HBox class="splitRow ageSplitRow" alignItems="Stretch" width="100%">
 								<VBox class="splitPanel chartPanel">
-									<HBox class="panelHeading" alignItems="Center"><core:Icon src="sap-icon://pie-chart"/><Title text="Ageing distribution" level="H3"/></HBox>
+									<Toolbar class="panelToolbar"><core:Icon src="sap-icon://pie-chart"/><Title text="Ageing distribution" level="H3"/></Toolbar>
 					<cc:ChartContainer id="ageChartContainer" class="ageChartContainer" showFullScreen="false" showLegend="false" showLegendButton="false" showZoom="false" showPersonalization="false" autoAdjustHeight="true">
 										<cc:content>
 											<cc:ChartContainerContent icon="sap-icon://bar-chart" title="Stock value by age band">
@@ -60,34 +62,35 @@
 								<Text id="ageChartEmpty" text="No stock values to chart for this selection." class="chartEmptyState" visible="false"/>
 				</VBox>
 								<VBox class="splitPanel tablePanel">
-									<HBox class="panelHeading" alignItems="Center"><core:Icon src="sap-icon://table-view"/><Title text="Ageing by bucket" level="H3"/><ToolbarSpacer/><Button icon="sap-icon://excel-attachment" type="Transparent" tooltip="Export to CSV" press="onExport"/></HBox>
-					<table:Table id="bucketTable" class="bucketTable" width="100%" rows="{report>/buckets}" visibleRowCount="6" rowHeight="54" selectionMode="None"
+									<Toolbar class="panelToolbar tableToolbar"><core:Icon src="sap-icon://table-view"/><Title text="Ageing by bucket" level="H3"/><ToolbarSpacer/><ObjectStatus id="bucketRowsCount" text="6 buckets" state="Information"/><Button icon="sap-icon://excel-attachment" type="Transparent" tooltip="Export bucket summary" press="onExport"/></Toolbar>
+									<table:Table id="bucketTable" class="bucketTable" width="100%" rows="{report>/buckets}" visibleRowCount="6" rowHeight="44" selectionMode="None"
 										enableColumnReordering="false">
 										<table:columns>
-												<table:Column width="10rem"><Label text="Age bucket"/>
+											<table:Column width="9rem"><Label text="Age bucket"/>
 												<table:template><Text text="{report>label}"/></table:template>
 											</table:Column>
-												<table:Column width="7rem" hAlign="End"><Label text="Quantity"/>
-												<table:template><Text text="{report>quantity}"/></table:template>
+											<table:Column width="5.5rem" hAlign="End"><Label text="Quantity"/>
+												<table:template><Text text="{report>quantityText}"/></table:template>
 											</table:Column>
-												<table:Column width="9rem" hAlign="End"><Label text="Stock value"/>
-												<table:template><Text text="{report>value}"/></table:template>
+											<table:Column width="7rem" hAlign="End"><Label text="Stock value"/>
+												<table:template><Text text="{report>valueText}"/></table:template>
 											</table:Column>
-												<table:Column width="7rem" hAlign="End"><Label text="Share"/>
+											<table:Column width="5.5rem" hAlign="End"><Label text="% of value"/>
 												<table:template><Text text="{report>share}"/></table:template>
+											</table:Column>
+											<table:Column width="5.5rem"><Label text="Risk"/>
+												<table:template><ObjectStatus text="{report>risk}" state="{report>riskState}"/></table:template>
 											</table:Column>
 										</table:columns>
 									</table:Table>
 								</VBox>
 							</HBox>
-							<Text text="* Over 365 days is derived as total stock minus the four reported buckets; confirm this residual with the source report."
-								class="derivedNote"/>
 							<HBox class="sectionHeading materialHeading" alignItems="Center">
-								<VBox><Title text="3. Top 5 valuated materials" level="H2"/><Text text="Highest stock value across the selected plant" class="mutedText"/></VBox>
+								<VBox><Title text="3. Top 5 valuated materials" level="H2"/><Text text="Highest material totals; % plant value = material value ÷ total stock value × 100." class="mutedText"/></VBox>
 							</HBox>
-							<HBox class="splitRow" alignItems="Stretch" width="100%">
+							<HBox class="splitRow topSplitRow" alignItems="Stretch" width="100%">
 								<VBox class="splitPanel chartPanel">
-									<HBox class="panelHeading" alignItems="Center"><core:Icon src="sap-icon://bar-chart"/><Title text="Top materials by value" level="H3"/></HBox>
+									<Toolbar class="panelToolbar"><core:Icon src="sap-icon://bar-chart"/><Title text="Top materials by value" level="H3"/></Toolbar>
 					<cc:ChartContainer id="topChartContainer" class="ageChartContainer" showFullScreen="false" showLegend="false" showLegendButton="false" showZoom="false" showPersonalization="false" autoAdjustHeight="true">
 										<cc:content>
 											<cc:ChartContainerContent icon="sap-icon://bar-chart" title="Top 5 stock values">
@@ -108,34 +111,32 @@
 								<Text id="topChartEmpty" text="No stock values to chart for this selection." class="chartEmptyState" visible="false"/>
 				</VBox>
 								<VBox class="splitPanel tablePanel">
-									<HBox class="panelHeading" alignItems="Center"><core:Icon src="sap-icon://table-view"/><Title text="Top 5 by plant value" level="H3"/></HBox>
-					<table:Table id="topTable" class="bucketTable" width="100%" rows="{report>/topMaterials}" visibleRowCount="5" rowHeight="54" selectionMode="None"
+									<Toolbar class="panelToolbar tableToolbar"><core:Icon src="sap-icon://table-view"/><Title text="Top 5 by plant value" level="H3"/><ToolbarSpacer/><ObjectStatus id="topRowsCount" text="0 materials" state="Information"/></Toolbar>
+									<table:Table id="topTable" class="bucketTable topFiveTable" width="100%" rows="{report>/topMaterials}" visibleRowCount="5" rowHeight="56" selectionMode="None"
 										enableColumnReordering="false">
 										<table:columns>
 											<table:Column width="3rem"><Label text="#"/>
 												<table:template><Text text="{report>rank}"/></table:template>
 											</table:Column>
-											<table:Column width="7rem"><Label text="Material"/>
+											<table:Column width="6rem"><Label text="Material"/>
 												<table:template><Text text="{report>Material}"/></table:template>
 											</table:Column>
-											<table:Column width="13rem"><Label text="Description"/>
+											<table:Column width="10rem"><Label text="Description"/>
 												<table:template><Text text="{report>MaterialDescription}"/></table:template>
 											</table:Column>
 											<table:Column width="7rem" hAlign="End"><Label text="Stock value"/>
 												<table:template><Text text="{report>value}"/></table:template>
 											</table:Column>
-											<table:Column width="5rem" hAlign="End"><Label text="Plant share"/>
+											<table:Column width="7rem" hAlign="End"><Label text="% plant value"/>
 												<table:template><Text text="{report>share}"/></table:template>
-											</table:Column>
-											<table:Column width="6rem" hAlign="End"><Label text="Cumulative"/>
-												<table:template><Text text="{report>cumulative}"/></table:template>
 											</table:Column>
 										</table:columns>
 									</table:Table>
 								</VBox>
 							</HBox>
-							<HBox class="sectionHeading materialHeading" alignItems="Center">
-								<VBox><Title text="4. Material detail" level="H2"/><Text text="Age bucket columns show stock value" class="mutedText"/></VBox><ToolbarSpacer/><Text id="pagingInfo" class="mutedText"/></HBox>
+							<Toolbar class="panelToolbar detailToolbar">
+								<VBox><Title text="4. Material detail" level="H2"/><Text text="Age bucket columns show stock value" class="mutedText"/></VBox><ToolbarSpacer/><Text id="pagingInfo" class="mutedText"/>
+							</Toolbar>
 							<table:Table id="detailTable" class="detailTable" rows="{report>/items}" visibleRowCount="12" selectionMode="None"
 								enableColumnReordering="false" threshold="100">
 								<table:columns>
@@ -169,7 +170,7 @@
 										<table:template><Text text="{report>Value180To365Days}"/></table:template>
 									</table:Column>
 									<table:Column width="7rem" hAlign="End"><Label text="Over 365*"/>
-										<table:template><Text text="{report>DerivedOver365Value}"/></table:template>
+										<table:template><Text text="{report>ValueOver365Days}"/></table:template>
 									</table:Column>
 								</table:columns>
 							</table:Table>
