@@ -1,0 +1,180 @@
+<mvc:View controllerName="Z_Material_Ageing_Report_GC.controller.View1" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core"
+	xmlns:viz="sap.viz.ui5.controls" xmlns:viz.data="sap.viz.ui5.data" xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds"
+	xmlns:cc="sap.suite.ui.commons" xmlns:table="sap.ui.table" displayBlock="true">
+	<App>
+		<pages>
+			<Page showHeader="false" enableScrolling="true" class="dashboardPage">
+				<content>
+					<VBox class="pageShell" width="100%">
+						<HBox class="topBar" alignItems="Center" justifyContent="SpaceBetween">
+							<HBox alignItems="Center" class="brandBlock"><core:Icon src="sap-icon://product" class="brandIcon"/>
+								<VBox><Title text="Material Ageing Dashboard" level="H1"/><Text text="Inventory health · ageing intelligence" class="subTitle"/></VBox>
+							</HBox>
+							<ObjectStatus text="Live inventory view" icon="sap-icon://status-positive" state="Success" class="liveBadge"/>
+						</HBox>
+						<VBox class="filterCard">
+							<HBox class="filterHeading" alignItems="Center"><core:Icon src="sap-icon://filter"/><Title text="Report filters" level="H3"/><Text text="Choose a plant to begin" class="mutedText"/></HBox>
+							<HBox class="filterRow" wrap="Wrap" alignItems="End">
+								<VBox class="filterField"><Label text="Plant" required="true"/>
+									<HBox><Input id="plantInput" placeholder="Select a plant" editable="true" showValueHelp="true" valueHelpRequest="onPlantHelp" change="onPlantChange" value=""
+										width="100%"/><Button icon="sap-icon://value-help" type="Transparent" tooltip="Choose plant" press="onPlantHelp"/></HBox><Text id="plantError" text="Plant is required" class="fieldError" visible="false"/></VBox>
+								<VBox class="filterField"><Label text="Storage location"/>
+									<HBox><Input id="storageInput" placeholder="All storage locations (comma-separated)" editable="true" showValueHelp="true" valueHelpRequest="onStorageHelp" change="onStorageChange" value=""
+										width="100%"/><Button icon="sap-icon://value-help" type="Transparent" tooltip="Choose storage locations" press="onStorageHelp"/></HBox><Text text="Optional · select multiple" class="helperText"/></VBox>
+								<Button text="Run report" icon="sap-icon://search" type="Emphasized" press="onRunReport" class="runButton"/><Button text="Clear" type="Transparent" press="onClear"/>
+							</HBox>
+						</VBox>
+						<MessageStrip id="messageStrip" class="messageStrip" visible="false" showIcon="true" showCloseButton="true"/>
+						<VBox id="emptyState" class="emptyState" alignItems="Center" justifyContent="Center">
+							<core:Icon src="sap-icon://bar-chart" class="emptyIcon"/><Title text="Ready when you are" level="H2"/><Text text="Select a plant, then run the report to explore your inventory ageing." textAlign="Center"/><Text text="No data is loaded until you request it." class="mutedText"/>
+						</VBox>
+						<VBox id="resultsArea" visible="false" class="resultsArea">
+							<HBox class="summaryRow" wrap="Wrap">
+								<VBox class="metricCard"><Text text="Materials" class="metricLabel"/><ObjectNumber id="totalMaterials" number="0"/></VBox>
+								<VBox class="metricCard"><Text text="Total stock quantity" class="metricLabel"/><ObjectNumber id="totalQuantity" number="0" unit=""/></VBox>
+								<VBox class="metricCard"><Text text="Total stock value" class="metricLabel"/><ObjectNumber id="totalValue" number="0"/></VBox>
+								<VBox class="metricCard accentMetric"><Text text="Aged over 180 days" class="metricLabel"/><ObjectNumber id="overAgeValue" number="0" state="Error"/></VBox>
+							</HBox>
+							<HBox class="sectionHeading" alignItems="Center">
+								<VBox><Title text="2. Stock by age bucket" level="H2"/><Text text="Stock value distribution by age band" class="mutedText"/></VBox><ToolbarSpacer/><ObjectStatus id="resultCount" text="0 materials"/></HBox>
+							<HBox class="splitRow" alignItems="Stretch" width="100%">
+								<VBox class="splitPanel chartPanel">
+									<HBox class="panelHeading" alignItems="Center"><core:Icon src="sap-icon://pie-chart"/><Title text="Ageing distribution" level="H3"/></HBox>
+									<cc:ChartContainer id="ageChartContainer" showFullScreen="true" showLegend="true" showPersonalization="false" autoAdjustHeight="true">
+										<cc:content>
+											<cc:ChartContainerContent icon="sap-icon://bar-chart" title="Stock value by age band">
+												<cc:content>
+													<viz:VizFrame id="ageVizFrame" vizType="donut" height="330px" width="100%" uiConfig="{applicationSet:'fiori'}">
+														<viz:dataset>
+															<viz.data:FlattenedDataset data="{chart>/buckets}">
+																<viz.data:dimensions><viz.data:DimensionDefinition name="Age band" value="{chart>label}"/></viz.data:dimensions>
+																<viz.data:measures><viz.data:MeasureDefinition name="Stock value" value="{chart>value}"/></viz.data:measures>
+															</viz.data:FlattenedDataset>
+														</viz:dataset>
+														<viz:feeds><viz.feeds:FeedItem uid="size" type="Measure" values="Stock value"/><viz.feeds:FeedItem uid="color" type="Dimension" values="Age band"/></viz:feeds>
+													</viz:VizFrame>
+												</cc:content>
+											</cc:ChartContainerContent>
+										</cc:content>
+									</cc:ChartContainer>
+								</VBox>
+								<VBox class="splitPanel tablePanel">
+									<HBox class="panelHeading" alignItems="Center"><core:Icon src="sap-icon://table-view"/><Title text="Ageing by bucket" level="H3"/><ToolbarSpacer/><Button icon="sap-icon://excel-attachment" type="Transparent" tooltip="Export to CSV" press="onExport"/></HBox>
+									<table:Table id="bucketTable" class="bucketTable" rows="{report>/buckets}" visibleRowCount="6" selectionMode="None"
+										enableColumnReordering="false">
+										<table:columns>
+											<table:Column width="8rem"><Label text="Age bucket"/>
+												<table:template><Text text="{report>label}"/></table:template>
+											</table:Column>
+											<table:Column width="6rem" hAlign="End"><Label text="Quantity"/>
+												<table:template><Text text="{report>quantity}"/></table:template>
+											</table:Column>
+											<table:Column width="7rem" hAlign="End"><Label text="Stock value"/>
+												<table:template><Text text="{report>value}"/></table:template>
+											</table:Column>
+											<table:Column width="4.5rem" hAlign="End"><Label text="Share"/>
+												<table:template><Text text="{report>share}"/></table:template>
+											</table:Column>
+										</table:columns>
+									</table:Table>
+								</VBox>
+							</HBox>
+							<Text text="* Over 365 days is derived as total stock minus the four reported buckets; confirm this residual with the source report."
+								class="derivedNote"/>
+							<HBox class="sectionHeading materialHeading" alignItems="Center">
+								<VBox><Title text="3. Top 5 valuated materials" level="H2"/><Text text="Highest stock value across the selected plant" class="mutedText"/></VBox>
+							</HBox>
+							<HBox class="splitRow" alignItems="Stretch" width="100%">
+								<VBox class="splitPanel chartPanel">
+									<HBox class="panelHeading" alignItems="Center"><core:Icon src="sap-icon://bar-chart"/><Title text="Top materials by value" level="H3"/></HBox>
+									<cc:ChartContainer id="topChartContainer" showFullScreen="true" showLegend="false" showPersonalization="false" autoAdjustHeight="true">
+										<cc:content>
+											<cc:ChartContainerContent icon="sap-icon://bar-chart" title="Top 5 stock values">
+												<cc:content>
+													<viz:VizFrame id="topVizFrame" vizType="bar" height="330px" width="100%" uiConfig="{applicationSet:'fiori'}">
+														<viz:dataset>
+															<viz.data:FlattenedDataset data="{chart>/topMaterials}">
+																<viz.data:dimensions><viz.data:DimensionDefinition name="Material" value="{chart>material}"/></viz.data:dimensions>
+																<viz.data:measures><viz.data:MeasureDefinition name="Stock value" value="{chart>value}"/></viz.data:measures>
+															</viz.data:FlattenedDataset>
+														</viz:dataset>
+														<viz:feeds><viz.feeds:FeedItem uid="valueAxis" type="Measure" values="Stock value"/><viz.feeds:FeedItem uid="categoryAxis" type="Dimension" values="Material"/></viz:feeds>
+													</viz:VizFrame>
+												</cc:content>
+											</cc:ChartContainerContent>
+										</cc:content>
+									</cc:ChartContainer>
+								</VBox>
+								<VBox class="splitPanel tablePanel">
+									<HBox class="panelHeading" alignItems="Center"><core:Icon src="sap-icon://table-view"/><Title text="Top 5 by plant value" level="H3"/></HBox>
+									<table:Table id="topTable" class="bucketTable" rows="{report>/topMaterials}" visibleRowCount="5" selectionMode="None"
+										enableColumnReordering="false">
+										<table:columns>
+											<table:Column width="3rem"><Label text="#"/>
+												<table:template><Text text="{report>rank}"/></table:template>
+											</table:Column>
+											<table:Column width="7rem"><Label text="Material"/>
+												<table:template><Text text="{report>Material}"/></table:template>
+											</table:Column>
+											<table:Column width="13rem"><Label text="Description"/>
+												<table:template><Text text="{report>MaterialDescription}"/></table:template>
+											</table:Column>
+											<table:Column width="7rem" hAlign="End"><Label text="Stock value"/>
+												<table:template><Text text="{report>value}"/></table:template>
+											</table:Column>
+											<table:Column width="5rem" hAlign="End"><Label text="Plant share"/>
+												<table:template><Text text="{report>share}"/></table:template>
+											</table:Column>
+											<table:Column width="6rem" hAlign="End"><Label text="Cumulative"/>
+												<table:template><Text text="{report>cumulative}"/></table:template>
+											</table:Column>
+										</table:columns>
+									</table:Table>
+								</VBox>
+							</HBox>
+							<HBox class="sectionHeading materialHeading" alignItems="Center">
+								<VBox><Title text="4. Material detail" level="H2"/><Text text="Age bucket columns show stock value" class="mutedText"/></VBox><ToolbarSpacer/><Text id="pagingInfo" class="mutedText"/></HBox>
+							<table:Table id="detailTable" class="detailTable" rows="{report>/items}" visibleRowCount="12" selectionMode="None"
+								enableColumnReordering="false" threshold="100">
+								<table:columns>
+									<table:Column width="8rem"><Label text="Material"/>
+										<table:template><Text text="{report>Material}"/></table:template>
+									</table:Column>
+									<table:Column width="17rem"><Label text="Description"/>
+										<table:template><Text text="{report>MaterialDescription}"/></table:template>
+									</table:Column>
+									<table:Column width="8rem"><Label text="Plant / SLoc"/>
+										<table:template>
+											<HBox><Text text="{report>Plant}"/><Text text=" / "/><Text text="{report>StorageLocation}"/></HBox>
+										</table:template>
+									</table:Column>
+									<table:Column width="7rem" hAlign="End"><Label text="Quantity"/>
+										<table:template><Text text="{report>TotalStockQuantity}"/></table:template>
+									</table:Column>
+									<table:Column width="8rem" hAlign="End"><Label text="Total value"/>
+										<table:template><Text text="{report>TotalStockValue}"/></table:template>
+									</table:Column>
+									<table:Column width="7rem" hAlign="End"><Label text="0-30"/>
+										<table:template><Text text="{report>Value0To30Days}"/></table:template>
+									</table:Column>
+									<table:Column width="7rem" hAlign="End"><Label text="30-90"/>
+										<table:template><Text text="{report>Value30To90Days}"/></table:template>
+									</table:Column>
+									<table:Column width="7rem" hAlign="End"><Label text="90-180"/>
+										<table:template><Text text="{report>Value90To180Days}"/></table:template>
+									</table:Column>
+									<table:Column width="7rem" hAlign="End"><Label text="180-365"/>
+										<table:template><Text text="{report>Value180To365Days}"/></table:template>
+									</table:Column>
+									<table:Column width="7rem" hAlign="End"><Label text="Over 365*"/>
+										<table:template><Text text="{report>DerivedOver365Value}"/></table:template>
+									</table:Column>
+								</table:columns>
+							</table:Table>
+						</VBox>
+					</VBox>
+				</content>
+			</Page>
+		</pages>
+	</App>
+</mvc:View>

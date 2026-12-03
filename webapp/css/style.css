@@ -1,0 +1,58 @@
+:root { --age-ink:#29232a; --age-muted:#837981; --age-red:#bd3949; --age-red-dark:#992c3b; --age-pale:#fff3f3; --age-line:#f0e5e6; --age-bg:#fbf8f8; }
+.dashboardPage, .dashboardPage .sapMPageBgStandard { background:var(--age-bg)!important; }
+.dashboardPage .sapMPageEnableScrolling { background:var(--age-bg); }
+.pageShell { box-sizing:border-box; padding:1.35rem 2.5rem 2.5rem; max-width:1600px; margin:0 auto; color:var(--age-ink); }
+.topBar { padding:.35rem 0 1.2rem; }
+.brandBlock { gap:.9rem; }
+.brandBlock .sapMTitle { color:var(--age-ink); font-size:1.72rem; font-weight:700; }
+.brandIcon { color:var(--age-red); background:#fde6e8; border-radius:14px; padding:.72rem; font-size:1.4rem; }
+.subTitle,.mutedText,.helperText { color:var(--age-muted)!important; font-size:.83rem; }
+.liveBadge { background:#fff; border:1px solid var(--age-line); border-radius:20px; padding:.42rem .75rem; }
+.filterCard,.metricCard,.splitPanel,.detailTable { background:#fff; border:1px solid var(--age-line); border-radius:14px; box-shadow:0 5px 20px rgba(78,35,41,.045); }
+.filterCard { padding:1.15rem 1.3rem 1.25rem; margin-bottom:1.15rem; }
+.filterHeading { gap:.55rem; margin-bottom:.85rem; color:var(--age-red); }
+.filterHeading .sapMTitle { color:var(--age-ink); font-weight:650; margin-right:.35rem; }
+.filterRow { gap:1rem; }
+.filterField { width: min(100%, 20rem); }
+.filterField .sapMLabel { color:#564b52; font-weight:600; margin-bottom:.35rem; }
+.filterField .sapMInputBaseContentWrapper { border-color:#e7d9db; border-radius:8px; background:#fff; }
+.filterField .sapMInputBaseInner { height:2.55rem; }
+.helperText { padding-top:.25rem; }
+.fieldError { color:#b42332!important; font-size:.75rem; padding-top:.2rem; }
+.runButton .sapMBtnInner { background:var(--age-red)!important; border-color:var(--age-red)!important; border-radius:8px; height:2.55rem; padding:0 1.2rem; }
+.runButton .sapMBtnContent,.runButton .sapMBtnIcon { color:white!important; }
+.messageStrip { margin:0 0 1rem; border-radius:8px; }
+.emptyState { min-height:330px; margin-top:.3rem; background:linear-gradient(145deg,#fff,#fff6f6); border:1px dashed #e7c9cd; border-radius:16px; gap:.55rem; text-align:center; padding:2rem; }
+.emptyState .sapMTitle { margin-top:.35rem; color:var(--age-ink); }
+.emptyState .sapMText { max-width:32rem; color:#6f6269; }
+.emptyIcon { font-size:2.1rem; color:var(--age-red); padding:1.1rem; border-radius:50%; background:#fde9eb; }
+.summaryRow { gap:.85rem; margin:.15rem 0 1.45rem; }
+.metricCard { box-sizing:border-box; padding:1rem 1.15rem; min-width:10.8rem; flex:1 1 10rem; }
+.metricLabel { color:var(--age-muted); font-size:.8rem; margin-bottom:.35rem; }
+.metricCard .sapMObjectNumberText { color:#332c32; font-size:1.45rem; font-weight:700; }
+.accentMetric { background:#fff5f5; border-color:#f2d9dc; }
+.sectionHeading { margin:0 0 .7rem; }
+.sectionHeading .sapMTitle { color:var(--age-ink); font-weight:700; }
+.splitRow { gap:1rem; margin-bottom:1.45rem; }
+.splitPanel { box-sizing:border-box; min-width:0; width:50%; height:440px; overflow:hidden; padding:.95rem 1rem 1rem; }
+.panelHeading { gap:.5rem; min-height:2.25rem; padding:0 .15rem .55rem; border-bottom:1px solid #f3ebec; color:var(--age-red); }
+.panelHeading .sapMTitle { color:#3a3036; font-weight:650; }
+.chartPanel .sapSuiteUiCommonsChartContainer { height:calc(100% - 2.8rem)!important; }
+.chartPanel .sapSuiteUiCommonsChartContainerContent { height:100%; }
+.chartPanel .sapVizFrame { min-height:320px; }
+.tablePanel .sapMListTblCnt { overflow-y:auto; height:calc(100% - 2.4rem); }
+.bucketTable { height:calc(100% - 2.4rem); overflow:auto; }
+.tablePanel .sapUiTable { width:100%!important; }
+.tablePanel .sapUiTableCnt { border:0; }
+.tablePanel .sapUiTableColHdrCnt { background:#fff8f8; }
+.tablePanel .sapUiTableCell,.detailTable .sapUiTableCell { border-color:#f3ebec; }
+.derivedNote { color:#85757b!important; font-size:.76rem; margin:-.75rem 0 1rem .15rem; }
+.bucketTable .sapMListTblHeaderCell,.detailTable .sapMListTblHeaderCell { background:#fff8f8; color:#6a5359; }
+.bucketTable .sapMListTblCell,.detailTable .sapMListTblCell { border-color:#f3ebec; }
+.materialHeading { margin-top:.15rem; }
+.detailTable { overflow:hidden; }
+.detailTable .sapMListTblHeader { background:#fff8f8; }
+.detailTable .sapMListTblCell .sapMText { color:#453a40; }
+.sapMDialog .sapMBtnEmphasized,.sapMDialog .sapMBtnEmphasized:hover { background:var(--age-red); border-color:var(--age-red); }
+@media (max-width: 900px) { .pageShell { padding:1rem; } .splitRow { flex-direction:column; } .splitPanel { width:100%; height:390px; } .filterField { width:100%; } }
+@media (max-width: 600px) { .pageShell { padding:.7rem; } .brandBlock .sapMTitle { font-size:1.25rem; } .liveBadge { display:none; } .metricCard { min-width:calc(50% - .5rem); } .splitPanel { height:360px; padding:.65rem; } }
